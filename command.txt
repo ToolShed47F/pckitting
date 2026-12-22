@@ -112,3 +112,63 @@ Add-Printer -Name "RICOH SG 2200" -DriverName "RICOH SG 2200" -PortName $port
 # - printbrmui は「見つかりません」になることがある (Windows Home には基本的に入っていない)
 # - 「アクセス拒否」が出た。資格情報を追加して共有プリンターは見える状態だった。
 #   ドライバー登録とポート作成には管理者権限が必要。(解決したかは未確認)
+
+
+
+# 会社のネットワークやPCの構成を調べるコマンド(どれも確認だけで、設定は変えない)
+# PowerShell に貼り付けて実行する。
+
+# --- ネットワーク ---
+# IPアドレス、ゲートウェイ、DNSサーバー
+ipconfig /all
+# 外に出るまでに通る機器(最初の数行が社内の機器。* は応答しない機器)
+tracert google.com
+# IPアドレスから、生きているかと名前を調べる(アドレスは書き換える)
+ping 192.168.0.1
+nslookup 192.168.0.1
+# 同じネットワークでやり取りした機器の一覧
+arp -a
+# Wi-Fi の接続先と、登録されている SSID
+netsh wlan show interfaces
+netsh wlan show profiles
+
+# TLSインスペクションがあるかの確認
+#   ブラウザで HTTPS のサイトを開く → アドレス欄の鍵(サイト情報)→ 証明書 → 発行元
+#   会社名や機器名、セキュリティソフト名になっていたら、途中で復号している
+
+# --- PCの管理状態 ---
+# ドメイン参加かワークグループか
+Get-CimInstance Win32_ComputerSystem | Select-Object Name, PartOfDomain, Domain, Workgroup
+# Entra ID の参加状態(AzureAdJoined / DomainJoined を見る)
+dsregcmd /status
+
+# --- PCの情報(台帳用) ---
+Get-CimInstance Win32_ComputerSystem | Select-Object Name, Manufacturer, Model
+Get-CimInstance Win32_BIOS | Select-Object SerialNumber
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
+getmac /v
+
+# --- 入っているソフト、サービス、自動起動 ---
+Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
+  Where-Object DisplayName | Sort-Object DisplayName | Select-Object DisplayName, DisplayVersion, Publisher
+Get-Service | Where-Object Status -eq Running | Sort-Object DisplayName
+Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, Location
+
+# --- プリンター、共有フォルダ ---
+Get-Printer | Select-Object Name, DriverName, PortName
+Get-PrinterPort | Select-Object Name, PrinterHostAddress
+# 割り当て済みのネットワークドライブ
+net use
+# 相手が公開している共有の一覧(アドレスは書き換える)
+net view \\192.168.0.1
+
+# --- タスクスケジューラー(Windows 標準以外のもの。サーバーで見ると業務の自動処理が分かる) ---
+Get-ScheduledTask | Where-Object TaskPath -notlike "\Microsoft\*" |
+  Select-Object TaskPath, TaskName, State, @{n="実行するもの";e={ $_.Actions.Execute }}
+
+# --- 業務ソフトの exe を調べる(勤怠システムなど) ---
+# 製品名、会社名、バージョン(パスは書き換える。ショートカットの場合は実体のパスを指定)
+(Get-Item "$env:USERPROFILE\Desktop\アプリ名.exe").VersionInfo | Format-List ProductName, CompanyName, FileVersion, FileDescription
+# exe を起動した状態で、接続先を調べる
+Get-NetTCPConnection -State Established |
+  Select-Object RemoteAddress, RemotePort, @{n="プロセス";e={ (Get-Process -Id $_.OwningProcess).ProcessName }}
