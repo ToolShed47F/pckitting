@@ -65,3 +65,50 @@ arp -a
 #    スピーカ → 938 → 割り当てたいボタン → *01 + 外線番号 → スピーカで確定
 #    確認: ボタンを押すと登録内容が表示される / 解除: スピーカ → 938 → ボタン → 000 → スピーカ
 
+
+
+# プリンタードライバーのエクスポートと、共有プリンター(RICOH SG 2200)を追加するコマンド
+# 状況: 共有プリンターを別のPCから追加するとエラーになる。使えているPCのドライバーを持っていく。
+# 「Windows PowerShell」(5.1)を管理者として実行する。
+# PowerShell 7 では Get-WindowsDriver が「クラスが登録されていません」になった。
+
+# DISM(Windows標準の管理ツール)で、あとから追加されたドライバーを全部エクスポート
+mkdir C:\DriverBackup
+dism /online /export-driver /destination:C:\DriverBackup
+
+# 今のプリンターがどのドライバー(inf)を使っているか確認
+Get-Printer | ForEach-Object {
+  $d = Get-PrinterDriver -Name $_.DriverName
+  [pscustomobject]@{ Name = $_.Name; Driver = $_.DriverName; Inf = Split-Path $d.InfPath -Leaf }
+} | Format-Table -AutoSize
+
+# 1. 使えているPCで: リコーのプリンタードライバーだけエクスポート
+Get-WindowsDriver -Online |
+  Where-Object { $_.ClassName -eq "Printer" -and $_.ProviderName -like "*RICOH*" } |
+  ForEach-Object {
+    $dir = "C:\RicohDriver\$($_.Driver -replace '\.inf$')"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    pnputil /export-driver $_.Driver $dir
+  }
+
+# 2. C:\RicohDriver を追加できないPCの C:\ にコピーして、ドライバーを登録
+pnputil /add-driver C:\RicohDriver\*.inf /subdirs /install
+
+# 3. プリンターを手動で追加
+#    printui /il (管理者のターミナルから実行)
+#    → 「Create a new port」→「Local Port」→ Next
+#    → ポート名に \\PC名\共有名
+#    → ドライバー一覧で RICOH SG 2200 (一覧にないときは「Have Disk...」で inf を指定)
+
+# 画面を使わずに追加する場合 (PC名\共有名 は書き換える / 未確認)
+$port = "\\PC名\共有名"
+Add-PrinterDriver -Name "RICOH SG 2200"
+Add-PrinterPort -Name $port
+Add-Printer -Name "RICOH SG 2200" -DriverName "RICOH SG 2200" -PortName $port
+
+# 気付いたこと
+# - dism はドライバーの種類を絞れないので、絞るときは Get-WindowsDriver と pnputil を使う
+# - Windows標準のドライバー(Microsoft IPP Class Driver など)はエクスポートしなくてよい
+# - printbrmui は「見つかりません」になることがある (Windows Home には基本的に入っていない)
+# - 「アクセス拒否」が出た。資格情報を追加して共有プリンターは見える状態だった。
+#   ドライバー登録とポート作成には管理者権限が必要。(解決したかは未確認)
