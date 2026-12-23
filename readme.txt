@@ -1,4 +1,16 @@
-﻿============================================================
+# PowerShell で打ったコマンドの履歴(上矢印キーで出てくるもの)を消すコマンド
+# 1行目: 今開いている窓の履歴(Get-History で出るもの)を消す
+# 2行目: 上矢印キーで出てくる、今開いている窓の履歴を消す
+# 3行目: 次に PowerShell を開いたときにも出てくる、保存された履歴のファイルを消す
+Clear-History
+[Microsoft.PowerShell.PSConsoleReadLine]::ClearHistory()
+Remove-Item (Get-PSReadLineOption).HistorySavePath -ErrorAction SilentlyContinue
+
+
+
+ 
+ 
+ ============================================================
  フォルダ整理 直すところメモ (2026-12-23)
 ============================================================
 対象: GeneralTools リポジトリの 2026-12-23 フォルダ
