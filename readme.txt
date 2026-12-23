@@ -6,6 +6,10 @@ Clear-History
 [Microsoft.PowerShell.PSConsoleReadLine]::ClearHistory()
 Remove-Item (Get-PSReadLineOption).HistorySavePath -ErrorAction SilentlyContinue
 
+# トランスクリプトやログの設定(グループポリシー)が入っているか調べるコマンド
+# 何も表示されない、または「見つかりません」というエラーだけなら、設定はされていない
+Get-ChildItem HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell, HKCU:\SOFTWARE\Policies\Microsoft\Windows\PowerShell -Recurse
+
 
 
  
