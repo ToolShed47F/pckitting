@@ -10,6 +10,29 @@ Remove-Item (Get-PSReadLineOption).HistorySavePath -ErrorAction SilentlyContinue
 # 何も表示されない、または「見つかりません」というエラーだけなら、設定はされていない
 Get-ChildItem HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell, HKCU:\SOFTWARE\Policies\Microsoft\Windows\PowerShell -Recurse
 
+# 上と同じことを gpedit.msc(ローカル グループ ポリシー エディター)の画面で見る場所
+# コンピューターの構成 → 管理用テンプレート → Windows コンポーネント → Windows PowerShell
+#   PowerShell トランスクリプションを開く      … 画面の記録(トランスクリプト)
+#   モジュール ログ記録を開始する              … 実行された命令の記録
+#   スクリプト ブロックのログ記録を開く         … 実行されたコードの記録
+# それぞれ開いて「構成されていません」なら未設定。Windows 11 Home には gpedit 自体が入っていないことがある。
+
+# コマンドプロンプト(cmd)や PowerShell で打ったコマンドの中身が、Windows 全体のイベントログに残る設定かどうか
+# 「プロセス作成の監査」と「コマンドラインを含める」設定が両方そろって初めて、打った中身まで残る
+# 1つ目: プロセス作成の監査(管理者として実行した PowerShell で)
+#   「成功」が出れば、プログラムの起動が記録される設定
+auditpol /get /subcategory:"プロセスの作成"
+
+# 2つ目: 起動時のコマンドラインまで含めるかどうか(値が 1 なら含める)
+Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit" -Name ProcessCreationIncludeCmdLine_Enabled -ErrorAction SilentlyContinue
+
+# 上と同じことを gpedit.msc の画面で見る場所(2か所)
+# プロセス作成の監査:
+#   コンピューターの構成 → Windows の設定 → セキュリティの設定 → 監査ポリシーの詳細な構成 → 詳細追跡 → プロセス作成の監査
+# コマンドラインを含める:
+#   コンピューターの構成 → 管理用テンプレート → システム → プロセス作成の監査 → プロセス作成イベントにコマンドラインを含める
+# それぞれ「未構成」なら未設定。Home エディションでは gpedit が無いことが多いので、その場合は上のコマンドで確認する。
+
 
 
  
