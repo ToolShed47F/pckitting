@@ -152,3 +152,139 @@ installers\ReportViewer\ReportViewer.msi
 ------------------------------------------------------------
 installers/
 log/
+
+# 使い方: .\upload.ps1 ファイル名 [ファイル名2 ...]
+param([Parameter(Mandatory, ValueFromRemainingArguments)][string[]]$Path)
+
+# 自分のWorkerのアドレスに書き換える(最後の / は付けない)
+$Url = "https://memo..workers.dev"
+if ($env:MEMO_URL) { $Url = $env:MEMO_URL }
+
+function Read-Secret($label) {
+    $s = Read-Host $label -AsSecureString
+    [System.Net.NetworkCredential]::new('', $s).Password
+}
+$pin = if ($env:MEMO_PIN) { $env:MEMO_PIN } else { Read-Secret "合言葉(PIN)" }
+$pass = if ($env:MEMO_KEY) { $env:MEMO_KEY } else { Read-Secret "暗号の合言葉(ENC_KEY)" }
+
+$utf8 = [System.Text.Encoding]::UTF8
+$kdf = [System.Security.Cryptography.Rfc2898DeriveBytes]::new(
+    $utf8.GetBytes($pass), $utf8.GetBytes("memo-relay-v1"), 20000,
+    [System.Security.Cryptography.HashAlgorithmName]::SHA256)
+$keys = $kdf.GetBytes(64)
+
+function ConvertTo-Hex([byte[]]$b) { -join ($b | ForEach-Object { $_.ToString("x2") }) }
+
+$check = ConvertTo-Hex ([System.Security.Cryptography.Rfc2898DeriveBytes]::new(
+    $utf8.GetBytes($pass), $utf8.GetBytes("memo-relay-check-v1"), 200000,
+    [System.Security.Cryptography.HashAlgorithmName]::SHA256).GetBytes(32))
+
+function Get-NameTag([string]$n) {
+    $h = [System.Security.Cryptography.HMACSHA256]::new([byte[]]$keys[32..63])
+    ConvertTo-Hex $h.ComputeHash($utf8.GetBytes("name:$n"))
+}
+
+function Protect-Text([string]$plain) {
+    $aes = [System.Security.Cryptography.Aes]::Create()
+    $aes.Key = [byte[]]$keys[0..31]
+    $aes.GenerateIV()
+    $bytes = $utf8.GetBytes($plain)
+    $ct = $aes.CreateEncryptor().TransformFinalBlock($bytes, 0, $bytes.Length)
+    $data = [byte[]]($aes.IV + $ct)
+    $hmac = [System.Security.Cryptography.HMACSHA256]::new([byte[]]$keys[32..63])
+    "MEMO1:" + [Convert]::ToBase64String([byte[]]($data + $hmac.ComputeHash($data)))
+}
+
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+foreach ($p in $Path) {
+    try {
+        $file = Get-Item -LiteralPath $p -ErrorAction Stop
+        $box = Protect-Text ([System.IO.File]::ReadAllText($file.FullName))
+        $name = Protect-Text $file.Name
+        $b = [guid]::NewGuid().ToString("N")
+        $tag = Get-NameTag $file.Name
+        $body = "--$b`r`nContent-Disposition: form-data; name=`"file`"; filename=`"enc.txt`"`r`nContent-Type: text/plain`r`n`r`n$box`r`n" +
+                "--$b`r`nContent-Disposition: form-data; name=`"name`"`r`n`r`n$name`r`n" +
+                "--$b`r`nContent-Disposition: form-data; name=`"tag`"`r`n`r`n$tag`r`n--$b--`r`n"
+        Invoke-RestMethod -Uri "$Url/file" -Method Post -Headers @{ "X-PIN" = $pin; "X-CHECK" = $check } `
+            -ContentType "multipart/form-data; boundary=$b" -Body $body | Out-Null
+        Write-Host "アップロードしました: $($file.Name)"
+    } catch {
+        Write-Host "失敗: $p  $($_.Exception.Message) $($_.ErrorDetails.Message)"
+    }
+}
+
+# 使い方: .\download.ps1  (今いるフォルダの download に保存)
+
+# 自分のWorkerのアドレスに書き換える(最後の / は付けない)
+$Url = "https://memo..workers.dev"
+if ($env:MEMO_URL) { $Url = $env:MEMO_URL }
+
+function Read-Secret($label) {
+    $s = Read-Host $label -AsSecureString
+    [System.Net.NetworkCredential]::new('', $s).Password
+}
+$pin = if ($env:MEMO_PIN) { $env:MEMO_PIN } else { Read-Secret "合言葉(PIN)" }
+$pass = if ($env:MEMO_KEY) { $env:MEMO_KEY } else { Read-Secret "暗号の合言葉(ENC_KEY)" }
+
+$utf8 = [System.Text.Encoding]::UTF8
+$kdf = [System.Security.Cryptography.Rfc2898DeriveBytes]::new(
+    $utf8.GetBytes($pass), $utf8.GetBytes("memo-relay-v1"), 20000,
+    [System.Security.Cryptography.HashAlgorithmName]::SHA256)
+$keys = $kdf.GetBytes(64)
+
+function Unprotect-Text([string]$box) {
+    $raw = [Convert]::FromBase64String($box.Trim().Substring(6))
+    $data = [byte[]]$raw[0..($raw.Length - 33)]
+    $hmac = [System.Security.Cryptography.HMACSHA256]::new([byte[]]$keys[32..63])
+    $tag = [Convert]::ToBase64String($hmac.ComputeHash($data))
+    if ($tag -ne [Convert]::ToBase64String([byte[]]$raw[($raw.Length - 32)..($raw.Length - 1)])) {
+        throw "復号できません。暗号の合言葉を確認してください"
+    }
+    $aes = [System.Security.Cryptography.Aes]::Create()
+    $aes.Key = [byte[]]$keys[0..31]
+    $aes.IV = [byte[]]$data[0..15]
+    $utf8.GetString($aes.CreateDecryptor().TransformFinalBlock($data, 16, $data.Length - 16))
+}
+
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+function Get-Box($path) {
+    (Invoke-WebRequest -UseBasicParsing -Uri "$Url$path" -Headers @{ "X-PIN" = $pin }).Content
+}
+
+# 同じ名前があれば (2) (3) を付けて、上書きしない
+function Save-Text($name, $content) {
+    $name = $name -replace '[\\/:*?"<>|]', '_'
+    $base = [IO.Path]::GetFileNameWithoutExtension($name)
+    $ext = [IO.Path]::GetExtension($name)
+    $to = Join-Path $dir $name
+    $n = 2
+    while (Test-Path -LiteralPath $to) { $to = Join-Path $dir "$base ($n)$ext"; $n++ }
+    [IO.File]::WriteAllText($to, $content, [Text.UTF8Encoding]::new($true))
+    Write-Host "保存しました: $to"
+}
+
+# 暗号化されていれば復号し、以前の平文データはそのまま返す
+function Open-Data([string]$s) {
+    if ($s.StartsWith("MEMO1:")) { Unprotect-Text $s } else { $s }
+}
+
+try {
+    $dir = Join-Path (Get-Location).Path "download"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+
+    $memos = Get-Box "/memo" | ConvertFrom-Json
+    $items = foreach ($m in $memos) { "[$($m.time)]`n$(Open-Data $m.data)" }
+    if ($items) { Save-Text "memo.txt" ($items -join "`n`n") }
+
+    $list = Get-Box "/files" | ConvertFrom-Json
+    foreach ($f in $list) {
+        Save-Text (Open-Data $f.name) (Open-Data (Get-Box "/file?id=$($f.id)"))
+    }
+    Write-Host "完了"
+} catch {
+    Write-Host "失敗: $($_.Exception.Message)"
+}
+
