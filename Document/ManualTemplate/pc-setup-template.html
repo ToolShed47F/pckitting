@@ -163,7 +163,12 @@ body{background:var(--page);display:flex;flex-direction:column;height:100vh}
 @media(max-width:800px){body{display:block;height:auto}.work{display:block;height:auto}#src{height:45vh}.view{padding:12px 0}}
 @media print{body{background:var(--bg);display:block;height:auto}.bar,#src,.mk,.viewing.hasside #side{display:none}.viewing.hasside .view .toc{display:block}.work{display:block;height:auto}.view{overflow:visible;padding:0}}
 </style>
-<script>try{if(localStorage.getItem('tejun-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>
+// 画面の明るさ。ボタンで選んだほう、選んでいなければパソコンの設定に合わせる
+const osDark=matchMedia('(prefers-color-scheme:dark)');
+function wantDark(){let v=null;try{v=localStorage.getItem('tejun-theme')}catch(e){}return v?v==='dark':osDark.matches;}
+if(wantDark())document.documentElement.dataset.theme='dark';
+</script>
 </head>
 <body>
 <div class="bar">
@@ -715,7 +720,8 @@ $('pdone').onclick=async()=>{
 // 画面の明るさ（印刷と完成版HTMLは明るいまま）
 function theme(d){if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;$('dark').setAttribute('aria-pressed',d);}
 $('dark').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';theme(d);try{localStorage.setItem('tejun-theme',d?'dark':'light')}catch(e){}};
-theme(document.documentElement.dataset.theme==='dark');
+theme(wantDark());
+osDark.addEventListener('change',()=>theme(wantDark()));
 $('savemd').onclick=()=>dl(fname()+'.md',src.value,'text/markdown');
 // images フォルダの画像を保存するファイルへ埋め込む（最初の1回だけフォルダを選ぶ）
 let dirFiles=null,afterPick=null;
