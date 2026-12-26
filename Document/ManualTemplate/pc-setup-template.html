@@ -117,7 +117,7 @@ body{background:#dfe5ee;display:flex;flex-direction:column;height:100vh}
 </head>
 <body>
 <div class="bar">
-<button id="edit" class="main" hidden>編集する</button>
+<button id="edit" class="main">編集する</button>
 <button id="over">上書き保存</button>
 <button id="undo">元に戻す</button>
 <button id="img">画像を追加</button>
@@ -138,7 +138,7 @@ body{background:#dfe5ee;display:flex;flex-direction:column;height:100vh}
 <div class="top">使い方<button id="helpx">閉じる</button></div>
 <div class="in">
 <h2>文字を直す</h2>
-<ol><li>「編集する」を押す（ボタンがなければ、もう編集できる状態）</li><li>直したい文字をクリックして打ち替える</li><li>「上書き保存」を押す（最初の1回だけファイルを選ぶ）</li></ol>
+<ol><li>「編集する」を押す（「編集を終える」が出ていれば、もう編集できる状態）</li><li>直したい文字をクリックして打ち替える</li><li>「上書き保存」を押す（最初の1回だけファイルを選ぶ）</li><li>「編集を終える」を押すと、見るだけの画面に戻る</li></ol>
 <h2>手順を増やす・消す・並べ替える</h2>
 <ol><li>「テキスト欄」を押して、左にテキストを出す</li><li>増やすときは、<code>###</code> で始まる行から次の <code>###</code> の手前までをコピーして、入れたい場所に貼り付ける</li><li>貼り付けた文字を直す。番号は自動で振り直される</li></ol>
 <p>消すときは同じ範囲を削除、並べ替えるときは切り取って貼り付けます。間違えたら「元に戻す」で戻せます。</p>
@@ -360,7 +360,7 @@ function refresh(){ // 完成版の中身・自動保存・「元に戻す」の
   if(last!==null&&v!==last){const now=Date.now();if(now-lastT>1000){hist.push(last);if(hist.length>200)hist.shift();}lastT=now;}
   last=v;cur=render(v);document.title=cur.title;$('toc').setAttribute('aria-pressed',cur.toc);try{localStorage.setItem(KEY,v)}catch(e){}
 }
-let viewing=!!state,base=state?state.text:null; // 保存した手順書は、見るだけの画面で開く。base はファイルに入っている文章
+let viewing=!!state,base=state?state.text:$('sample').textContent; // 保存した手順書は、見るだけの画面で開く。base はファイルに入っている文章
 function draw(){
   if(viewing){cur=render(src.value);document.title=cur.title;out.innerHTML=cur.html;return;}
   refresh();out.innerHTML=render(src.value,true).html;
@@ -424,11 +424,11 @@ function dl(name,body,type){const a=document.createElement('a');a.href=URL.creat
 const fname=()=>cur.title.replace(/[\\/:*?"<>|]/g,'_');
 let saved=null;try{saved=localStorage.getItem(KEY);if(saved===null&&(saved=localStorage.getItem(OLD))!==null){moved=true;localStorage.setItem(KEY,saved);localStorage.removeItem(OLD);}}catch(e){}
 src.value=state?state.text:saved??$('sample').textContent;
-function mode(v){viewing=v;document.body.classList.toggle('viewing',v);$('edit').hidden=!state;$('edit').textContent=v?'編集する':'編集を終える';draw();}
+function mode(v){viewing=v;document.body.classList.toggle('viewing',v);$('edit').textContent=v?'編集する':'編集を終える';draw();}
 let opened=!state; // 書きかけを読み込んだか
 $('edit').onclick=()=>{
   $('msg').textContent='';
-  if(!viewing){mode(true);if(src.value!==base)$('msg').textContent='まだ上書き保存していません';return;}
+  if(!viewing){mode(true);if(src.value!==base)$('msg').textContent=state||file?'まだ上書き保存していません':'ファイルに残すには「編集する」→「上書き保存」';return;}
   const first=!opened;opened=true;
   if(first&&saved!==null&&saved!==base){hist.push(base);src.value=last=saved;$('msg').textContent='前の書きかけを開きました（「元に戻す」で保存済みの文章に戻せます）';}
   mode(false);if(first)loadImages();
@@ -515,9 +515,9 @@ async function overwrite(got){
     }
     const text=src.value,b=build(got),f=await h.createWritable();
     await f.write(b.html);await f.close();
-    file=h;fileId=b.id;
+    file=h;fileId=b.id;base=text;
     if(own){ // 開き直したときに、保存後の書きかけが続くようにする
-      base=text;const old=KEY;KEY='tejun-'+b.id+':'+location.pathname;
+      const old=KEY;KEY='tejun-'+b.id+':'+location.pathname;
       try{localStorage.removeItem(old);localStorage.setItem(KEY,src.value);}catch(e){}
       keepFile(h);
     }
