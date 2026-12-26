@@ -73,19 +73,39 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 </style>
 <style>
 body{background:#dfe5ee;display:flex;flex-direction:column;height:100vh}
-.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
-.bar button{font:inherit;font-size:14px;line-height:1.4;padding:8px 14px;border:1px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 6px;padding:4px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.bar button,.bar summary{font:inherit;font-size:13px;line-height:1.4;padding:5px 11px;border:1px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}
 .bar button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--navy);font-weight:700}
 .bar button[aria-pressed=true]:hover{color:var(--navy)}
 .bar button.main{background:var(--navy);color:#fff}
-.bar button:hover{background:var(--navy2);color:#fff}
-.bar button:focus-visible,#src:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
-.bar span{align-self:center;font-size:14px;color:var(--sub)}
+.bar button:hover,.bar summary:hover{background:var(--navy2);color:#fff}
+.bar button:focus-visible,.bar summary:focus-visible,#help button:focus-visible,#src:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
+.bar span{align-self:center;font-size:13px;color:var(--sub)}
+#menu{position:relative}
+#menu summary{list-style:none}
+#menu summary::-webkit-details-marker{display:none}
+#menu summary::after{content:" ▾"}
+#menu div{position:absolute;left:0;top:calc(100% + 4px);display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(27,47,82,.22)}
+#menu div button{border-color:transparent;text-align:left;padding:8px 12px}
+.viewing .bar{position:fixed;top:auto;right:20px;bottom:20px;max-width:calc(100vw - 40px);padding:6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(27,47,82,.25)}
+.viewing .bar span:empty{display:none}
+#help{width:min(760px,94vw);max-height:88vh;padding:0;border:0;border-radius:10px;color:var(--ink);font-size:15px;line-height:1.7;overflow:auto}
+#help::backdrop{background:rgba(12,20,36,.6)}
+#help .top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:var(--navy);color:#fff;font-size:18px;font-weight:700}
+#help .top button{font:inherit;font-size:13px;font-weight:400;padding:5px 14px;border:1px solid #fff;border-radius:6px;background:none;color:#fff;cursor:pointer}
+#help .in{padding:4px 24px 24px}
+#help h2{margin:22px 0 6px;font-size:16px;color:var(--navy)}
+#help ol,#help p{margin:0 0 8px}
+#help ol{padding-left:1.5em}
+#help table{border-collapse:collapse;width:100%;font-size:14px}
+#help th,#help td{padding:6px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+#help th{width:42%;background:var(--tint);font-weight:400}
+#help code{font-family:Consolas,"BIZ UDGothic",Menlo,monospace}
 .work{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
 #src{width:100%;height:100%;border:0;border-right:1px solid var(--line);padding:20px;resize:none;font:14px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:#f8fafc}
 .view{overflow:auto;padding:24px}
 .work.notext,.viewing .work{grid-template-columns:1fr}
-.work.notext #src,.viewing #src,.viewing .bar button:not(#edit):not(#print){display:none}
+.work.notext #src,.viewing #src,.viewing .bar button:not(#edit):not(#print):not(#how),.viewing #menu{display:none}
 .noimg{padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
 .ed{border-radius:3px;cursor:text}
 .ed:hover{background:rgba(127,160,214,.28)}
@@ -98,19 +118,56 @@ body{background:#dfe5ee;display:flex;flex-direction:column;height:100vh}
 <body>
 <div class="bar">
 <button id="edit" class="main" hidden>編集する</button>
-<button id="new">新しく作る</button>
-<button id="open">テキストを読み込む</button>
+<button id="over">上書き保存</button>
+<button id="undo">元に戻す</button>
 <button id="img">画像を追加</button>
 <button id="toc" aria-pressed="false">目次</button>
 <button id="text" aria-pressed="true">テキスト欄</button>
-<button id="undo">元に戻す</button>
-<button id="savemd">テキストを保存</button>
-<button id="over">上書き保存</button>
-<button id="savework">編集用を保存</button>
 <button id="print">印刷・PDF</button>
-<button id="save" class="main">完成版HTMLを保存</button>
+<details id="menu"><summary>ファイル</summary><div>
+<button id="new">新しく作る</button>
+<button id="open">テキストを読み込む</button>
+<button id="savemd">テキストを保存</button>
+<button id="savework">編集用を保存</button>
+<button id="save">完成版HTMLを保存</button>
+</div></details>
+<button id="how">使い方</button>
 <span id="msg" role="status"></span>
 </div>
+<dialog id="help" aria-label="使い方">
+<div class="top">使い方<button id="helpx">閉じる</button></div>
+<div class="in">
+<h2>文字を直す</h2>
+<ol><li>「編集する」を押す（ボタンがなければ、もう編集できる状態）</li><li>直したい文字をクリックして打ち替える</li><li>「上書き保存」を押す（最初の1回だけファイルを選ぶ）</li></ol>
+<h2>手順を増やす・消す・並べ替える</h2>
+<ol><li>「テキスト欄」を押して、左にテキストを出す</li><li>増やすときは、<code>###</code> で始まる行から次の <code>###</code> の手前までをコピーして、入れたい場所に貼り付ける</li><li>貼り付けた文字を直す。番号は自動で振り直される</li></ol>
+<p>消すときは同じ範囲を削除、並べ替えるときは切り取って貼り付けます。間違えたら「元に戻す」で戻せます。</p>
+<h2>画像を入れる</h2>
+<ol><li>左のテキスト欄で、画像を入れたい行をクリックする</li><li>「画像を追加」を押して画像を選ぶ</li><li><code>![ ]</code> のカッコの中に説明を書くと、画像の下に表示される</li></ol>
+<h2>左のテキスト欄の書き方</h2>
+<table>
+<tr><th><code># 文字</code></th><td>タイトル</td></tr>
+<tr><th><code>## 文字</code></th><td>見出し</td></tr>
+<tr><th><code>### 文字</code></th><td>手順（番号は自動）</td></tr>
+<tr><th><code>- 文字</code></th><td>箇条書き</td></tr>
+<tr><th><code>1. 文字</code></th><td>番号つきの箇条書き</td></tr>
+<tr><th><code>- [ ] 文字</code></th><td>チェックボックス</td></tr>
+<tr><th><code>&gt; 注意: 文字</code></th><td>オレンジの枠</td></tr>
+<tr><th><code>&gt; ポイント: 文字</code></th><td>水色の枠</td></tr>
+<tr><th><code>**文字**</code></th><td>太字</td></tr>
+<tr><th><code>`文字`</code></th><td>コピーボタンつきの文字</td></tr>
+<tr><th><code>| 項目 | 内容 |</code></th><td>表</td></tr>
+</table>
+<h2>保存の種類</h2>
+<table>
+<tr><th>上書き保存</th><td>同じファイルに保存する（Chrome / Edge）</td></tr>
+<tr><th>編集用を保存</th><td>続きを編集できる新しいファイルを作る</td></tr>
+<tr><th>完成版HTMLを保存</th><td>見るだけのファイルを作る</td></tr>
+<tr><th>テキストを保存</th><td>文章だけを保存する</td></tr>
+</table>
+<p>上書き保存のほかは「ファイル」の中にあります。</p>
+</div>
+</dialog>
 <div class="work">
 <textarea id="src" spellcheck="false" aria-label="手順書のテキスト"></textarea>
 <div class="view"><article class="doc" id="out"></article></div>
@@ -424,7 +481,7 @@ window.addEventListener('focus',()=>{if(out.querySelector('.noimg')&&!document.a
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function build(got){
   const id=newId(),c=document.documentElement.cloneNode(true),q=s=>c.querySelector(s);
-  q('#out').innerHTML='';q('#msg').textContent='';q('#state')?.remove();
+  q('#out').innerHTML='';q('#menu').removeAttribute('open');q('#msg').textContent='';q('#state')?.remove();
   const used={...Object.fromEntries(Object.entries(images).filter(([k])=>src.value.includes(']('+k+')'))),...got};
   const s=document.createElement('script');s.type='application/json';s.id='state';
   s.textContent=JSON.stringify({id,doc:docId,text:src.value,images:used}).replace(/</g,'\\u003c');
@@ -472,6 +529,13 @@ async function overwrite(got){
 }
 $('over').onclick=()=>withImages(overwrite);
 $('print').onclick=()=>print();
+// 使い方と「ファイル」の一覧
+const help=$('help'),menu=$('menu');
+$('how').onclick=()=>{help.showModal();help.scrollTop=0;};
+$('helpx').onclick=()=>help.close();
+help.onclick=e=>{if(e.target===help)help.close();};
+document.addEventListener('click',e=>{if(menu.open&&!e.target.closest('#menu summary'))menu.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false;});
 $('save').onclick=()=>withImages(got=>{
   embed=got;const html=render(src.value).html;embed={};
   dl(fname()+'.html','<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cur.title)+'</title><style>'+$('docstyle').textContent+'</style></head><body><article class="doc">'+html+'</article>'+(/class="copy"|<img /.test(html)?'<script>'+(html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'')+(html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':'')+'<\/script>':'')+'</body></html>','text/html');
