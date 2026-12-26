@@ -72,7 +72,7 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 @media print{.copy{display:none}.toc,.code{break-inside:avoid}.doc .code pre{padding-right:16px}@page{size:A4;margin:14mm}body{font-size:11pt}.doc{max-width:none;padding:0}.doc header{padding:28px}.doc .meta{padding:12px 28px}.doc main{padding:0}.doc h2,.step h3,.doc h4{break-after:avoid}.step,.note,.doc figure,.doc tr{break-inside:avoid}.doc pre{white-space:pre-wrap}}
 </style>
 <style>
-body{background:#dfe5ee}
+body{background:#dfe5ee;display:flex;flex-direction:column;height:100vh}
 .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
 .bar button{font:inherit;font-size:14px;line-height:1.4;padding:8px 14px;border:1px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--navy);font-weight:700}
@@ -81,22 +81,23 @@ body{background:#dfe5ee}
 .bar button:hover{background:var(--navy2);color:#fff}
 .bar button:focus-visible,#src:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
 .bar span{align-self:center;font-size:14px;color:var(--sub)}
-.work{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;height:calc(100vh - 59px)}
+.work{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
 #src{width:100%;height:100%;border:0;border-right:1px solid var(--line);padding:20px;resize:none;font:14px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:#f8fafc}
 .view{overflow:auto;padding:24px}
-.work.notext{grid-template-columns:1fr}
-.work.notext #src{display:none}
+.work.notext,.viewing .work{grid-template-columns:1fr}
+.work.notext #src,.viewing #src,.viewing .bar button:not(#edit):not(#print){display:none}
 .noimg{padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
 .ed{border-radius:3px;cursor:text}
 .ed:hover{background:rgba(127,160,214,.28)}
 .ed:focus{outline:2px solid #7fa0d6;outline-offset:2px}
 .ed:empty{display:inline-block;min-width:3em;min-height:1.2em}
-@media(max-width:800px){.work{display:block;height:auto}#src{height:45vh}.view{padding:12px 0}}
-@media print{body{background:#fff}.bar,#src{display:none}.work{display:block;height:auto}.view{overflow:visible;padding:0}}
+@media(max-width:800px){body{display:block;height:auto}.work{display:block;height:auto}#src{height:45vh}.view{padding:12px 0}}
+@media print{body{background:#fff;display:block;height:auto}.bar,#src{display:none}.work{display:block;height:auto}.view{overflow:visible;padding:0}}
 </style>
 </head>
 <body>
 <div class="bar">
+<button id="edit" class="main" hidden>編集する</button>
 <button id="new">新しく作る</button>
 <button id="open">テキストを読み込む</button>
 <button id="img">画像を追加</button>
@@ -104,6 +105,7 @@ body{background:#dfe5ee}
 <button id="text" aria-pressed="true">テキスト欄</button>
 <button id="undo">元に戻す</button>
 <button id="savemd">テキストを保存</button>
+<button id="over">上書き保存</button>
 <button id="savework">編集用を保存</button>
 <button id="print">印刷・PDF</button>
 <button id="save" class="main">完成版HTMLを保存</button>
@@ -286,7 +288,7 @@ function render(text,edit){
   return {toc:useToc,title:title||'手順書',html:'<header><h1>'+(title?R(titleAt,title,'m'):'手順書')+'</h1>'+lead.map(x=>'<p>'+x+'</p>').join('')+'</header>'+(meta.length?'<dl class="meta">'+meta.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>':'')+'<main>'+(useToc&&toc.length?'<nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav>':'')+h+'</main>'};
 }
 let cur;
-const state=$('state')?JSON.parse($('state').textContent):null,OLD='tejun'+(state?'-'+state.id:''),KEY=OLD+':'+location.pathname; // 下書きはファイルごとに分けて残す
+const state=$('state')?JSON.parse($('state').textContent):null,OLD='tejun'+(state?'-'+state.id:'');let KEY=OLD+':'+location.pathname; // 下書きはファイルごとに分けて残す
 let moved=false; // 以前の共通の下書きを引き継いだか
 if(state)Object.assign(images,state.images);
 // 追加した画像をブラウザ内に残す
@@ -301,8 +303,12 @@ function refresh(){ // 完成版の中身・自動保存・「元に戻す」の
   if(last!==null&&v!==last){const now=Date.now();if(now-lastT>1000){hist.push(last);if(hist.length>200)hist.shift();}lastT=now;}
   last=v;cur=render(v);document.title=cur.title;$('toc').setAttribute('aria-pressed',cur.toc);try{localStorage.setItem(KEY,v)}catch(e){}
 }
-function draw(){refresh();out.innerHTML=render(src.value,true).html;}
-function undo(){if(!hist.length){$('msg').textContent='これ以上は戻せません';return;}src.value=last=hist.pop();lastT=0;draw();$('msg').textContent='1つ前に戻しました';}
+let viewing=!!state,base=state?state.text:null; // 保存した手順書は、見るだけの画面で開く。base はファイルに入っている文章
+function draw(){
+  if(viewing){cur=render(src.value);document.title=cur.title;out.innerHTML=cur.html;return;}
+  refresh();out.innerHTML=render(src.value,true).html;
+}
+function undo(){if(viewing)return;if(!hist.length){$('msg').textContent='これ以上は戻せません';return;}src.value=last=hist.pop();lastT=0;draw();$('msg').textContent='1つ前に戻しました';}
 $('undo').onclick=undo;
 $('toc').onclick=()=>{ // 出す・出さないは先頭の「目次:」の行に書いておく
   const L=src.value.split('\n'),v='目次: '+(cur.toc?'なし':'あり'),a=L.findIndex(x=>x.trim()),e=a>=0&&L[a].trim()==='---'?L.findIndex((x,k)=>k>a&&x.trim()==='---'):-1;
@@ -360,9 +366,20 @@ out.addEventListener('click',e=>{if(edOf(e))e.preventDefault();});
 function dl(name,body,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('msg').textContent=name+' を保存しました';}
 const fname=()=>cur.title.replace(/[\\/:*?"<>|]/g,'_');
 let saved=null;try{saved=localStorage.getItem(KEY);if(saved===null&&(saved=localStorage.getItem(OLD))!==null){moved=true;localStorage.setItem(KEY,saved);localStorage.removeItem(OLD);}}catch(e){}
-src.value=saved??(state?state.text:$('sample').textContent);draw();loadImages();
+src.value=state?state.text:saved??$('sample').textContent;
+function mode(v){viewing=v;document.body.classList.toggle('viewing',v);$('edit').hidden=!state;$('edit').textContent=v?'編集する':'編集を終える';draw();}
+let opened=!state; // 書きかけを読み込んだか
+$('edit').onclick=()=>{
+  $('msg').textContent='';
+  if(!viewing){mode(true);if(src.value!==base)$('msg').textContent='まだ上書き保存していません';return;}
+  const first=!opened;opened=true;
+  if(first&&saved!==null&&saved!==base){hist.push(base);src.value=last=saved;$('msg').textContent='前の書きかけを開きました（「元に戻す」で保存済みの文章に戻せます）';}
+  mode(false);if(first)loadImages();
+};
+mode(viewing);
+if(!state)loadImages();else if(saved!==null&&saved!==base)$('msg').textContent='書きかけがあります（「編集する」で続きを開けます）';
 src.oninput=draw;
-$('new').onclick=()=>{lastT=0;src.value=$('sample').textContent;draw();lastT=0;src.scrollTop=0;$('msg').textContent='見本から始めます（「元に戻す」で前の文章に戻せます）';};
+$('new').onclick=()=>{detach();lastT=0;src.value=$('sample').textContent;draw();lastT=0;src.scrollTop=0;$('msg').textContent='見本から始めます（「元に戻す」で前の文章に戻せます）';};
 $('open').onclick=()=>$('fmd').click();
 // UTF-8 / UTF-16 / Shift_JIS のテキストを読む
 async function readText(f){
@@ -371,7 +388,7 @@ async function readText(f){
   if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
   try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
 }
-$('fmd').onchange=async e=>{const f=e.target.files[0];if(f){lastT=0;src.value=await readText(f);draw();$('msg').textContent=f.name+' を読み込みました';}e.target.value='';};
+$('fmd').onchange=async e=>{const f=e.target.files[0];if(f){detach();lastT=0;src.value=await readText(f);draw();$('msg').textContent=f.name+' を読み込みました';}e.target.value='';};
 $('img').onclick=()=>$('fimg').click();
 $('fimg').onchange=async e=>{
   for(const f of [...e.target.files]){
@@ -403,15 +420,57 @@ $('fdir').oncancel=()=>{afterPick=null;$('msg').textContent='保存をやめま�
 // 見つからない画像の案内。フォルダに入れて画面に戻ると出直す
 out.addEventListener('error',e=>{if(e.target.tagName!=='IMG')return;let u=e.target.getAttribute('src');try{u=decodeURIComponent(u);}catch(x){}const d=document.createElement('div');d.className='noimg';d.textContent='画像が見つかりません: '+u.slice(0,200);e.target.replaceWith(d);},true);
 window.addEventListener('focus',()=>{if(out.querySelector('.noimg')&&!document.activeElement.closest('.ed'))draw();});
-$('savework').onclick=()=>withImages(got=>{
-  const c=document.documentElement.cloneNode(true),q=s=>c.querySelector(s);
+// 続きを編集できるHTMLを作る。doc は手順書ごと、id は保存ごとの番号
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function build(got){
+  const id=newId(),c=document.documentElement.cloneNode(true),q=s=>c.querySelector(s);
   q('#out').innerHTML='';q('#msg').textContent='';q('#state')?.remove();
   const used={...Object.fromEntries(Object.entries(images).filter(([k])=>src.value.includes(']('+k+')'))),...got};
   const s=document.createElement('script');s.type='application/json';s.id='state';
-  s.textContent=JSON.stringify({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text:src.value,images:used}).replace(/</g,'\\u003c');
+  s.textContent=JSON.stringify({id,doc:docId,text:src.value,images:used}).replace(/</g,'\\u003c');
   q('#sample').before(s);
-  dl(fname()+'_編集用.html','<!doctype html>\n'+c.outerHTML,'text/html');
-});
+  return {id,html:'<!doctype html>\n'+c.outerHTML};
+}
+const workName=()=>fname()+'_編集用.html';
+$('savework').onclick=()=>withImages(got=>dl(workName(),build(got).html,'text/html'));
+// 上書き保存。最初の1回だけファイルを選び、次からは同じファイルに書き込む
+let file=null,own=!!state,docId=state?state.doc||state.id:newId(),fileId=state?state.id:null,busy=false;
+const HKEY='file:'+location.href.split('#')[0];
+async function keepFile(h){try{const s=(await db).transaction('img','readwrite').objectStore('img');if(h)s.put(h,HKEY);else s.delete(HKEY);}catch(e){}}
+if(state)db.then(d=>{const q=d.transaction('img').objectStore('img').get(HKEY);q.onsuccess=()=>{if(own&&!file&&q.result)file=q.result;};}).catch(()=>{});
+function detach(){file=null;own=false;docId=newId();fileId=null;if(state)keepFile(null);} // 別の文章にしたら、前のファイルには書き込まない
+const stateOf=t=>{try{return JSON.parse(new DOMParser().parseFromString(t,'text/html').getElementById('state').textContent);}catch(e){return null;}};
+async function overwrite(got){
+  const say=t=>{$('msg').textContent=t;};
+  if(!window.showSaveFilePicker){dl(workName(),build(got).html,'text/html');say('このブラウザでは上書きできないので、新しいファイルで保存しました');return;}
+  if(busy)return;busy=true;
+  try{
+    const types=[{description:'手順書',accept:{'text/html':['.html']}}];
+    let h=file,made=false;
+    if(!h&&own){let n='';try{n=decodeURIComponent(location.pathname.split('/').pop());}catch(e){}say('いま開いているファイルを選んでください: '+n);[h]=await showOpenFilePicker({id:'tejun',types});}
+    else if(!h){h=await showSaveFilePicker({id:'tejun',suggestedName:workName(),types});made=true;}
+    const w={mode:'readwrite'};
+    if(await h.queryPermission(w)!=='granted'&&await h.requestPermission(w)!=='granted'){say('保存をやめました');return;}
+    if(!made){
+      const t=stateOf(await(await h.getFile()).text());
+      if(!t||(t.doc||t.id)!==docId){file=null;say('選んだファイルは、いま開いている手順書と違います');return;}
+      if(t.id!==fileId&&!confirm('このファイルは、開いたあとに別の画面か別の人が保存しています。\nいまの内容で上書きしますか？')){say('保存をやめました');return;}
+    }
+    const text=src.value,b=build(got),f=await h.createWritable();
+    await f.write(b.html);await f.close();
+    file=h;fileId=b.id;
+    if(own){ // 開き直したときに、保存後の書きかけが続くようにする
+      base=text;const old=KEY;KEY='tejun-'+b.id+':'+location.pathname;
+      try{localStorage.removeItem(old);localStorage.setItem(KEY,src.value);}catch(e){}
+      keepFile(h);
+    }
+    say(h.name+' に上書き保存しました');
+  }catch(e){
+    if(e.name==='NotFoundError')file=null;
+    say(e.name==='AbortError'?'保存をやめました':e.name==='NotFoundError'?'ファイルが見つかりません。もう一度押すと選び直せます':/^(SecurityError|NotAllowedError)$/.test(e.name)?'もう一度「上書き保存」を押してください':'保存できませんでした: '+e.message);
+  }finally{busy=false;}
+}
+$('over').onclick=()=>withImages(overwrite);
 $('print').onclick=()=>print();
 $('save').onclick=()=>withImages(got=>{
   embed=got;const html=render(src.value).html;embed={};
