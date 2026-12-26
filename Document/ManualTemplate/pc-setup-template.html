@@ -84,6 +84,8 @@ body{background:#dfe5ee}
 .work{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;height:calc(100vh - 59px)}
 #src{width:100%;height:100%;border:0;border-right:1px solid var(--line);padding:20px;resize:none;font:14px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:#f8fafc}
 .view{overflow:auto;padding:24px}
+.work.notext{grid-template-columns:1fr}
+.work.notext #src{display:none}
 .noimg{padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
 .ed{border-radius:3px;cursor:text}
 .ed:hover{background:rgba(127,160,214,.28)}
@@ -99,6 +101,7 @@ body{background:#dfe5ee}
 <button id="open">テキストを読み込む</button>
 <button id="img">画像を追加</button>
 <button id="toc" aria-pressed="false">目次</button>
+<button id="text" aria-pressed="true">テキスト欄</button>
 <button id="undo">元に戻す</button>
 <button id="savemd">テキストを保存</button>
 <button id="savework">編集用を保存</button>
@@ -307,6 +310,10 @@ $('toc').onclick=()=>{ // 出す・出さないは先頭の「目次:」の行�
   else L.unshift('---',v,'---');
   lastT=0;src.value=L.join('\n');draw();$('msg').textContent=cur.toc?'目次を付けました':'目次を外しました';
 };
+// 左のテキスト欄を出す・隠す（次に開いたときも同じ状態にする）
+function showText(on){document.querySelector('.work').classList.toggle('notext',!on);$('text').setAttribute('aria-pressed',on);}
+$('text').onclick=()=>{const on=$('text').getAttribute('aria-pressed')!=='true';showText(on);try{localStorage.setItem('tejun-textpane',on?'1':'0')}catch(e){}};
+{let on=true;try{on=localStorage.getItem('tejun-textpane')!=='0'}catch(e){}showText(on);}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&document.activeElement!==src&&!document.activeElement.closest('.ed')){e.preventDefault();undo();}});
 // 右側での編集を左のテキストへ書き戻す
 let before='',dirty=false;
