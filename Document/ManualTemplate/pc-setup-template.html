@@ -494,6 +494,12 @@ $('savework').onclick=()=>withImages(got=>dl(workName(),build(got).html,'text/ht
 // 上書き保存。最初の1回だけファイルを選び、次からは同じファイルに書き込む
 let file=null,own=!!state,docId=state?state.doc||state.id:newId(),fileId=state?state.id:null,busy=false;
 const HKEY='file:'+location.href.split('#')[0];
+// ファイルを選ぶ画面を開く場所。同じフォルダで前に保存したファイル、なければ最後に保存したファイルの場所にする
+const DKEY='dir:'+location.href.split('#')[0].replace(/[^\/]*$/,'');
+async function place(){
+  try{const d=await db,get=k=>new Promise((ok,ng)=>{const q=d.transaction('img').objectStore('img').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);}),h=own&&await get(DKEY)||await get('dir:last');return h?{startIn:h}:{};}catch(e){return {};}
+}
+async function keepPlace(h){try{const s=(await db).transaction('img','readwrite').objectStore('img');s.put(h,'dir:last');if(own)s.put(h,DKEY);}catch(e){}}
 async function keepFile(h){try{const s=(await db).transaction('img','readwrite').objectStore('img');if(h)s.put(h,HKEY);else s.delete(HKEY);}catch(e){}}
 if(state)db.then(d=>{const q=d.transaction('img').objectStore('img').get(HKEY);q.onsuccess=()=>{if(own&&!file&&q.result)file=q.result;};}).catch(()=>{});
 function detach(){file=null;own=false;docId=newId();fileId=null;if(state)keepFile(null);} // 別の文章にしたら、前のファイルには書き込まない
@@ -505,8 +511,8 @@ async function overwrite(got){
   try{
     const types=[{description:'手順書',accept:{'text/html':['.html']}}];
     let h=file,made=false;
-    if(!h&&own){let n='';try{n=decodeURIComponent(location.pathname.split('/').pop());}catch(e){}say('いま開いているファイルを選んでください: '+n);[h]=await showOpenFilePicker({id:'tejun',types});}
-    else if(!h){h=await showSaveFilePicker({id:'tejun',suggestedName:workName(),types});made=true;}
+    if(!h&&own){let n='';try{n=decodeURIComponent(location.protocol==='file:'?(location.host?'//'+location.host:'')+location.pathname.replace(/^\/(?=[A-Za-z]:)/,''):location.pathname.split('/').pop());}catch(e){}say('いま開いているファイルを選んでください: '+n);[h]=await showOpenFilePicker({...await place(),types});}
+    else if(!h){h=await showSaveFilePicker({...await place(),suggestedName:workName(),types});made=true;}
     const w={mode:'readwrite'};
     if(await h.queryPermission(w)!=='granted'&&await h.requestPermission(w)!=='granted'){say('保存をやめました');return;}
     if(!made){
@@ -516,7 +522,7 @@ async function overwrite(got){
     }
     const text=src.value,b=build(got),f=await h.createWritable();
     await f.write(b.html);await f.close();
-    file=h;fileId=b.id;base=text;
+    file=h;fileId=b.id;base=text;keepPlace(h);
     if(own){ // 開き直したときに、保存後の書きかけが続くようにする
       const old=KEY;KEY='tejun-'+b.id+':'+location.pathname;
       try{localStorage.removeItem(old);localStorage.setItem(KEY,src.value);}catch(e){}
