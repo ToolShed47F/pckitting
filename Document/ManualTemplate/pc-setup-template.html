@@ -136,7 +136,7 @@ body{background:var(--page);display:flex;flex-direction:column;height:100vh}
 #src{width:100%;height:100%;border:0;border-right:1px solid var(--line);padding:20px;resize:none;font:14px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:var(--field)}
 .view{overflow:auto;padding:24px}
 .work.notext,.viewing .work{grid-template-columns:1fr}
-.work.notext #src,.viewing #src,.viewing .bar button:not(#edit):not(#print):not(#how):not(#dark),.viewing #menu{display:none}
+.work.notext #src,.viewing #src,.viewing .bar button:not(#edit):not(#how):not(#dark),.viewing #menu{display:none}
 #side{display:none}
 @media screen and (min-width:1100px){
 .viewing.hasside{--side:clamp(200px,calc(50vw - 454px),270px);--doc:min(860px,calc(100vw - 2*var(--side) - 48px))}
@@ -179,7 +179,6 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <button id="toc" aria-pressed="false">目次</button>
 <button id="text" aria-pressed="true">テキスト欄</button>
 <button id="dark" aria-pressed="false">ダーク</button>
-<button id="print">印刷・PDF</button>
 <details id="menu"><summary>ファイル</summary><div>
 <button id="new">新しく作る</button>
 <button id="open">テキストを読み込む</button>
@@ -226,6 +225,8 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <tr><th>テキストを保存</th><td>文章だけを保存する</td></tr>
 </table>
 <p>上書き保存のほかは「ファイル」の中にあります。</p>
+<h2>印刷する・PDFにする</h2>
+<p>Ctrl + P を押します（Macは ⌘ + P）。PDFにするときは、送信先で「PDFに保存」を選びます。ボタンや横の目次は入りません。</p>
 </div>
 </dialog>
 <dialog id="paint" aria-label="画像に描き込む">
@@ -810,7 +811,6 @@ async function overwrite(got){
   }finally{busy=false;}
 }
 $('over').onclick=()=>withImages(overwrite);
-$('print').onclick=()=>print();
 // 使い方と「ファイル」の一覧
 const help=$('help'),menu=$('menu');
 $('how').onclick=()=>{help.showModal();help.scrollTop=0;};
