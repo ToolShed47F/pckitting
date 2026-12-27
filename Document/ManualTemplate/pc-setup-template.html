@@ -76,7 +76,7 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 @media(max-width:600px){.doc header{padding:32px 20px 28px}.doc h1{font-size:25px}.doc .meta{padding:14px 20px}.doc main{padding:0 20px}.step{padding-left:52px}.step .num{width:36px;height:36px;line-height:36px;font-size:17px}.step::before{left:17px;top:36px}.step h3{padding-top:4px}}
 @media print{.copy{display:none}.toc,.code{break-inside:avoid}.doc .code pre{padding-right:16px}@page{size:A4;margin:14mm}body{font-size:11pt}.doc{max-width:none;padding:0}.doc header{padding:28px}.doc .meta{padding:12px 28px}.doc main{padding:0}.doc h2,.step h3,.doc h4{break-after:avoid}.step,.note,.doc figure,.doc tr{break-inside:avoid}.doc pre{white-space:pre-wrap}}
 </style>
-<style>
+<style id="appstyle">
 :root{--page:#dfe5ee;--field:#f8fafc}
 @media screen{:root[data-theme=dark]{color-scheme:dark;--navy:#234070;--navy2:#36588f;--head:#b3cbf3;--link:#93b6ec;--bg:#1a212c;--page:#10151d;--field:#151b25;--tint:#263246;--line:#3d4a60;--ink:#e3e8f0;--sub:#a9b5c7;--warn:#f2ab83;--warnbg:#3b2b21}}
 body{background:var(--page);display:flex;flex-direction:column;height:100vh}
@@ -163,7 +163,7 @@ body{background:var(--page);display:flex;flex-direction:column;height:100vh}
 @media(max-width:800px){body{display:block;height:auto}.work{display:block;height:auto}#src{height:45vh}.view{padding:12px 0}}
 @media print{body{background:var(--bg);display:block;height:auto}.bar,#src,.mk,.viewing.hasside #side{display:none}.viewing.hasside .view .toc{display:block}.work{display:block;height:auto}.view{overflow:visible;padding:0}}
 </style>
-<script>
+<script id="themejs">
 // 画面の明るさ。ボタンで選んだほう、選んでいなければパソコンの設定に合わせる
 const osDark=matchMedia('(prefers-color-scheme:dark)');
 function wantDark(){let v=null;try{v=localStorage.getItem('tejun-theme')}catch(e){}return v?v==='dark':osDark.matches;}
@@ -463,20 +463,26 @@ function paint(html){
 }
 // 見るだけの画面の左に出す目次
 const side=$('side'),view=document.querySelector('.view');
-function drawSide(){document.body.classList.toggle('hasside',!!cur.list);side.innerHTML=cur.list?'<b>目次</b><ul>'+cur.list+'</ul>':'';markSide();}
-function markSide(){
-  if(!viewing||!cur.list||!side.offsetWidth)return;
-  const top=view.getBoundingClientRect().top+60,hs=[...out.querySelectorAll('h2[id],h3[id]')];let on=hs[0];
-  if(view.scrollTop+view.clientHeight>=view.scrollHeight-2&&view.scrollTop>0)on=hs[hs.length-1];else for(const h of hs){if(h.getBoundingClientRect().top<=top)on=h;else break;}
-  if(clicked){const c=document.getElementById(clicked);if(c)on=c;}
-  const a=on&&side.querySelector('a[href="#'+on.id+'"]'),was=side.querySelector('a.on');if(!a||a===was)return;
-  if(was)was.classList.remove('on');a.classList.add('on');
-  const r=a.getBoundingClientRect(),s=side.getBoundingClientRect();if(r.top<s.top+40||r.bottom>s.bottom-60)side.scrollTop+=r.top-s.top-s.height/2;
+const sideHtml=l=>l?'<b>目次</b><ul>'+l+'</ul>':'';
+function drawSide(){document.body.classList.toggle('hasside',!!cur.list);side.innerHTML=sideHtml(cur.list);markSide();}
+// 目次の色付けとクリック（完成版にも同じものを入れる）
+function sideNav(side,view,out){
+  let marking=0,clicked='';
+  const mark=()=>{
+    if(!side.offsetWidth)return;
+    const top=view.getBoundingClientRect().top+60,hs=[...out.querySelectorAll('h2[id],h3[id]')];let on=hs[0];
+    if(view.scrollTop+view.clientHeight>=view.scrollHeight-2&&view.scrollTop>0)on=hs[hs.length-1];else for(const h of hs){if(h.getBoundingClientRect().top<=top)on=h;else break;}
+    if(clicked){const c=document.getElementById(clicked);if(c)on=c;}
+    const a=on&&side.querySelector('a[href="#'+on.id+'"]'),was=side.querySelector('a.on');if(!a||a===was)return;
+    if(was)was.classList.remove('on');a.classList.add('on');
+    const r=a.getBoundingClientRect(),s=side.getBoundingClientRect();if(r.top<s.top+40||r.bottom>s.bottom-60)side.scrollTop+=r.top-s.top-s.height/2;
+  };
+  view.addEventListener('scroll',()=>{if(!marking)marking=requestAnimationFrame(()=>{marking=0;mark();clicked='';});});
+  side.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();clicked=a.getAttribute('href').slice(1);const y=view.scrollTop;document.getElementById(clicked).scrollIntoView();mark();if(view.scrollTop===y)clicked='';});
+  addEventListener('resize',mark);mark();
+  return mark;
 }
-let marking=0,clicked='';
-view.addEventListener('scroll',()=>{if(!marking)marking=requestAnimationFrame(()=>{marking=0;markSide();clicked='';});});
-side.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();clicked=a.getAttribute('href').slice(1);const y=view.scrollTop;document.getElementById(clicked).scrollIntoView();markSide();if(view.scrollTop===y)clicked='';});
-addEventListener('resize',markSide);
+const markSide=sideNav(side,view,out);
 function draw(){
   if(viewing){cur=render(src.value);document.title=cur.title;paint(cur.html);drawSide();return;}
   refresh();paint(render(src.value,true).html);
@@ -717,11 +723,13 @@ $('pdone').onclick=async()=>{
   const img=lastImg;pt.close();lastT=0;draw();lastT=0;if(img)keepImages();
   $('msg').textContent='描き込みを入れました';
 };
-// 画面の明るさ（印刷と完成版HTMLは明るいまま）
-function theme(d){if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;$('dark').setAttribute('aria-pressed',d);}
-$('dark').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';theme(d);try{localStorage.setItem('tejun-theme',d?'dark':'light')}catch(e){}};
-theme(wantDark());
-osDark.addEventListener('change',()=>theme(wantDark()));
+// 「ダーク」ボタン（完成版にも同じものを入れる。印刷は明るいまま）
+function themeButton(b){
+  const root=document.documentElement,set=d=>{if(d)root.dataset.theme='dark';else delete root.dataset.theme;b.setAttribute('aria-pressed',d);};
+  b.onclick=()=>{const d=root.dataset.theme!=='dark';set(d);try{localStorage.setItem('tejun-theme',d?'dark':'light')}catch(e){}};
+  osDark.addEventListener('change',()=>set(wantDark()));set(wantDark());
+}
+themeButton($('dark'));
 $('savemd').onclick=()=>dl(fname()+'.md',src.value,'text/markdown');
 // images フォルダの画像を保存するファイルへ埋め込む（最初の1回だけフォルダを選ぶ）
 let dirFiles=null,afterPick=null;
@@ -810,9 +818,14 @@ $('helpx').onclick=()=>help.close();
 help.onclick=e=>{if(e.target===help)help.close();};
 document.addEventListener('click',e=>{if(menu.open&&!e.target.closest('#menu summary'))menu.open=false;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false;});
+// 完成版。見るだけの画面と同じ見た目で、編集の機能は入れない
 $('save').onclick=()=>withImages(got=>{
-  embed=got;live=false;const html=render(src.value).html;live=true;embed={};
-  dl(fname()+'.html','<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cur.title)+'</title><style>'+$('docstyle').textContent+'</style></head><body><article class="doc">'+html+'</article>'+(/class="copy"|<img /.test(html)?'<script>'+(html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'')+(html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':'')+'<\/script>':'')+'</body></html>','text/html');
+  embed=got;live=false;const r=render(src.value);live=true;embed={};
+  const js=[r.html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'',
+    r.html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':'',
+    themeButton+'themeButton(document.getElementById("dark"));',
+    r.list?sideNav+'sideNav(document.getElementById("side"),document.querySelector(".view"),document.getElementById("out"));':''].join('\n');
+  dl(fname()+'.html','<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>'+$('docstyle').textContent+$('appstyle').textContent+'</style><script>'+$('themejs').textContent+'<\/script></head><body class="viewing'+(r.list?' hasside':'')+'"><div class="bar"><button id="dark" aria-pressed="false">ダーク</button></div><div class="work"><nav id="side" aria-label="目次">'+sideHtml(r.list)+'</nav><div class="view"><article class="doc" id="out">'+r.html+'</article></div></div><script>'+js+'<\/script></body></html>','text/html');
 });
 </script>
 </body>
