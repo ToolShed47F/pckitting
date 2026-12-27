@@ -212,7 +212,7 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <tr><th><code>- 文字</code></th><td>箇条書き</td></tr>
 <tr><th><code>1. 文字</code></th><td>番号つきの箇条書き</td></tr>
 <tr><th><code>- [ ] 文字</code></th><td>チェックボックス</td></tr>
-<tr><th><code>&gt; 注意: 文字</code></th><td>オレンジの枠</td></tr>
+<tr><th><code>&gt; 確認: 文字</code></th><td>オレンジの枠</td></tr>
 <tr><th><code>&gt; ポイント: 文字</code></th><td>水色の枠</td></tr>
 <tr><th><code>**文字**</code></th><td>太字</td></tr>
 <tr><th><code>`文字`</code></th><td>コピーボタンつきの文字</td></tr>
@@ -231,7 +231,7 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <dialog id="paint" aria-label="画像に描き込む">
 <div id="ptools">
 <div class="grp" id="ptool"><button data-t="sel">選ぶ</button><button data-t="box">枠</button><button data-t="arrow">矢印</button><button data-t="text">文字</button><button data-t="blur">ぼかし</button></div>
-<div class="grp" id="pcol"><button data-c="#e02020"><span class="dot" style="background:#e02020"></span>赤</button><button data-c="#1463d8"><span class="dot" style="background:#1463d8"></span>青</button><button data-c="#ffc400"><span class="dot" style="background:#ffc400"></span>黄</button></div>
+<div class="grp" id="pcol"><button data-c="#f03c00"><span class="dot" style="background:#f03c00"></span>赤</button><button data-c="#1463d8"><span class="dot" style="background:#1463d8"></span>青</button><button data-c="#ffc400"><span class="dot" style="background:#ffc400"></span>黄</button></div>
 <div class="grp" id="psize"><button data-s="1">細い</button><button data-s="2">ふつう</button><button data-s="3">太い</button></div>
 <div class="grp"><button id="pundo">元に戻す</button><button id="pdel">選んだものを消す</button><button id="pclear">全部消す</button></div>
 <span id="pmsg" role="status"></span>
@@ -284,7 +284,7 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 2. **更新プログラムのチェック** を押します。
 3. 再起動を求められたら、再起動します。
 
-> 注意: 更新中は電源を切らないでください。
+> 確認: 更新中は電源を切らないでください。
 
 ### パソコンの名前を変更する
 **設定** → **システム** → **バージョン情報** を開き、**このPCの名前を変更** を押します。
@@ -420,8 +420,8 @@ function render(text,edit){
     if(m=l.match(/^###\s+(.+)/)){close(false);n++;step=true;h+='<section class="step"><span class="num">'+n+'</span><h3'+H(1,m[1],n)+'>'+R(i,m[1],'m')+'</h3>';i++;continue;}
     if(/^\s*>/.test(l)){
       const b=[],at=i;while(i<L.length&&/^\s*>/.test(L[i]))b.push(L[i++].replace(/^\s*>\s?/,''));
-      const t=b[0].match(/^(注意|警告|重要|ポイント|補足|メモ)[:：]\s*(.*)$/);if(t)b[0]=t[2];
-      h+='<div class="note'+(t&&/注意|警告|重要/.test(t[1])?' warn':'')+'">'+(t?'<b class="tag">'+t[1]+'</b>':'')+b.map((x,k)=>R(at+k,x)).join('<br>')+'</div>';continue;
+      const t=b[0].match(/^(確認|注意|警告|重要|ポイント|補足|メモ)[:：]\s*(.*)$/);if(t)b[0]=t[2];
+      h+='<div class="note'+(t&&/確認|注意|警告|重要/.test(t[1])?' warn':'')+'">'+(t?'<b class="tag">'+t[1]+'</b>':'')+b.map((x,k)=>R(at+k,x)).join('<br>')+'</div>';continue;
     }
     if(/^\s*\|/.test(l)){
       const r=[],at=i;while(i<L.length&&/^\s*\|/.test(L[i]))r.push(cells(L[i++]));
@@ -595,7 +595,7 @@ $('fimg').onchange=async e=>{
 };
 // 画像に描き込む画面
 const pt=$('paint'),pc=$('pcv'),ps=$('psv'),pbox=$('pbox');let P=null,pInput=null;
-const pen={t:'box',c:'#e02020',s:2};
+const pen={t:'box',c:'#f03c00',s:2};
 const psay=t=>{$('pmsg').textContent=t;};
 const pUnit=()=>Math.max(1,P.w/700),pSize=t=>+((t==='text'?[0,18,26,38]:[0,2.5,4,7])[pen.s]*pUnit()).toFixed(1);
 const TIPS={sel:'動かしたい枠・矢印・文字を押して、ドラッグします',box:'囲みたいところをドラッグします',arrow:'矢印の根元から先に向かってドラッグします',text:'文字を置きたいところをクリックします',blur:'隠したいところをドラッグします（保存したあとは元に戻せません）'};
