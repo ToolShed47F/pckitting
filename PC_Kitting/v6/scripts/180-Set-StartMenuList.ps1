@@ -9,7 +9,7 @@
       - 既定のユーザー(C:\Users\Default)… このあと初めてログオンするユーザー全員に引き継がれる
 
 .EXAMPLE
-    .\179-Set-StartMenuList.ps1
+    .\180-Set-StartMenuList.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

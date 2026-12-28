@@ -8,7 +8,7 @@
     今使っている電源プランに設定する(PC全体に効く)。
 
 .EXAMPLE
-    .\157-Set-LidCloseNothing.ps1
+    .\166-Set-LidCloseNothing.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

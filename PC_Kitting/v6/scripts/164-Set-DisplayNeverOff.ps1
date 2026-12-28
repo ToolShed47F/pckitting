@@ -10,7 +10,7 @@
     今使っている電源プランに設定する(PC全体に効く)。スリープや画面を暗くする設定などほかは変えない。
 
 .EXAMPLE
-    .\154-Set-DisplayNeverOff.ps1
+    .\164-Set-DisplayNeverOff.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

@@ -10,7 +10,7 @@
       - 既定のユーザー(C:\Users\Default)… このあと初めてログオンするユーザー全員に引き継がれる
 
 .EXAMPLE
-    .\175-Set-TaskbarSearchHidden.ps1
+    .\178-Set-TaskbarSearchHidden.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

@@ -10,10 +10,10 @@
       - 既定のユーザー(C:\Users\Default)… このあと初めてログオンするユーザー全員に引き継がれる
 
 .EXAMPLE
-    .\166-Add-TrustedSites.ps1
+    .\172-Add-TrustedSites.ps1
 
 .EXAMPLE
-    .\166-Add-TrustedSites.ps1 -ListPath .\TrustedSites_営業部.txt
+    .\172-Add-TrustedSites.ps1 -ListPath .\TrustedSites_営業部.txt
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

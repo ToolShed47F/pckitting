@@ -11,7 +11,7 @@
       - このあと初めてログオンするユーザー全員に効く
 
 .EXAMPLE
-    .\130-Set-DefaultPdfAdobe.ps1
+    .\118-Set-DefaultPdfAdobe.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。Adobe Acrobat Reader を入れてから実行すること。
@@ -39,7 +39,7 @@ Write-Host '=== PDF の既定のアプリを Adobe Acrobat Reader にする ==='
 # 1. Adobe が入っているか(PDF の種類名があるか)
 $progId = $ADOBE_PROGIDS | Where-Object { Test-Path -LiteralPath "HKLM:\SOFTWARE\Classes\$_" } | Select-Object -First 1
 if (-not $progId) {
-    Write-Host 'Adobe Acrobat Reader が見つかりません。先に 127-Install-AdobeReader.ps1 で入れてください。' -ForegroundColor Red
+    Write-Host 'Adobe Acrobat Reader が見つかりません。先に 116-Install-AdobeReader.ps1 で入れてください。' -ForegroundColor Red
     Exit-Script 1
 }
 

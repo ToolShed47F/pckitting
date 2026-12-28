@@ -13,7 +13,7 @@
     このあと初めてログオンするユーザーもオフになる。
 
 .EXAMPLE
-    .\181-Disable-StartMobileDevice.ps1
+    .\182-Disable-StartMobileDevice.ps1
 
 .NOTES
     実行したユーザーに効く。すでにスタートメニューに出ている場合は、サインアウトし直すと消える。

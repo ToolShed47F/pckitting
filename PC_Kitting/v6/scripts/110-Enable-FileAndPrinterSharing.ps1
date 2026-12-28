@@ -26,7 +26,7 @@
     日本語版・英語版Windowsの両方に対応する。
 
 .EXAMPLE
-    .\118-Enable-FileAndPrinterSharing.ps1
+    .\110-Enable-FileAndPrinterSharing.ps1
 
 .NOTES
     対象: Windows 11 / Windows PowerShell 5.1
@@ -34,7 +34,7 @@
     管理者権限で実行すること。
 
     ネットワークがパブリックの場合は、
-    先に115-Set-NetworkPrivate.ps1を実行すること。
+    先に108-Set-NetworkPrivate.ps1を実行すること。
 
     正常終了: exit 0
     異常終了: exit 1
@@ -202,7 +202,7 @@ try {
 
             Write-Host 'この設定はプライベートネットワーク用です。'
 
-            Write-Host '必要に応じて115-Set-NetworkPrivate.ps1を実行してください。'
+            Write-Host '必要に応じて108-Set-NetworkPrivate.ps1を実行してください。'
         }
     }
 

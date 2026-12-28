@@ -12,7 +12,7 @@
     消すフォルダーを指定したいときだけ使う。省略するとダウンロードフォルダー。
 
 .EXAMPLE
-    .\320-Clear-DownloadsFolder.ps1
+    .\325-Clear-DownloadsFolder.ps1
 
 .NOTES
     管理者でなくても動く。使用中で消せなかったものがあれば、名前を出してエラーで終わる。

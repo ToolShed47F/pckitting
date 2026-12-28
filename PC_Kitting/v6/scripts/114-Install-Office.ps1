@@ -9,8 +9,8 @@
     そこには先に -Download を付けて1回だけ実行して、Office 本体を落としておく。
 
 .EXAMPLE
-    .\124-Install-Office.ps1             # インストール
-    .\124-Install-Office.ps1 -Download   # 最初の1回だけ: Office 本体を落とす(インストールはしない)
+    .\114-Install-Office.ps1             # インストール
+    .\114-Install-Office.ps1 -Download   # 最初の1回だけ: Office 本体を落とす(インストールはしない)
 
 .NOTES
     管理者として開いたPowerShellで実行すること。-Download のときだけインターネット接続が必要。
@@ -128,7 +128,7 @@ if (Test-OfficeInstalled) {
 # 3-b. インストール(本体が無ければ止まる。勝手にネットから落とさない)
 if (-not (Test-Path (Join-Path $source 'Office\Data'))) {
     Write-Host "[NG] Office 本体がありません: $source" -ForegroundColor Red
-    Write-Host '     先に .\124-Install-Office.ps1 -Download を実行して、Office 本体を落としておいてください。' -ForegroundColor Red
+    Write-Host '     先に .\114-Install-Office.ps1 -Download を実行して、Office 本体を落としておいてください。' -ForegroundColor Red
     Exit-Script 1
 }
 

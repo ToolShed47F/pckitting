@@ -14,7 +14,7 @@
       3. 入れたあとにもう一度調べて、Report Viewer が入ったかを確かめる
 
 .EXAMPLE
-    .\133-Install-ReportViewer.ps1
+    .\120-Install-ReportViewer.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

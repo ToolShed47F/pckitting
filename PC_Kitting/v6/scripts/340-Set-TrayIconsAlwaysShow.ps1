@@ -28,14 +28,14 @@
     設定したあとエクスプローラーを再起動して、すぐ見た目に反映させる。
 
 .EXAMPLE
-    .\300-Set-TrayIconsAlwaysShow.ps1
+    .\340-Set-TrayIconsAlwaysShow.ps1
     TrayApps.txt に書いたアプリを常に表示にする。
 
 .EXAMPLE
-    .\300-Set-TrayIconsAlwaysShow.ps1 -Apps Teams.exe, OneDrive
+    .\340-Set-TrayIconsAlwaysShow.ps1 -Apps Teams.exe, OneDrive
 
 .EXAMPLE
-    .\300-Set-TrayIconsAlwaysShow.ps1 -List
+    .\340-Set-TrayIconsAlwaysShow.ps1 -List
 
 .NOTES
     設定はユーザーごと。設定したいユーザーでログインして、普通に開いたPowerShellで実行する

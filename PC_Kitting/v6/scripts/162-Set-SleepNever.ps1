@@ -10,7 +10,7 @@
     デスクトップPC(バッテリーなし)でも使える。その場合は電源接続時の設定が効く。
 
 .EXAMPLE
-    .\151-Set-SleepNever.ps1
+    .\162-Set-SleepNever.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

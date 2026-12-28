@@ -21,7 +21,7 @@
     前のバージョンで書いた管理用の設定(ポリシー)が残っていれば消す。
 
 .EXAMPLE
-    .\148-Set-FirstLogonPrivacy.ps1
+    .\160-Set-FirstLogonPrivacy.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

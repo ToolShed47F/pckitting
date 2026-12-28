@@ -3,7 +3,7 @@
     キッティング用: Adobe Acrobat Reader (64bit) を winget でサイレントインストールする。
 
 .EXAMPLE
-    .\127-Install-AdobeReader.ps1
+    .\116-Install-AdobeReader.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。インターネット接続が必要。

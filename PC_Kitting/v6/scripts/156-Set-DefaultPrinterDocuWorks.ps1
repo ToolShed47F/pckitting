@@ -10,7 +10,7 @@
     あわせて「Windows で通常使うプリンターを管理する」をオフにする(オンのままだと、最後に使ったプリンターに勝手に変わる)。
 
 .EXAMPLE
-    .\142-Set-DefaultPrinterDocuWorks.ps1
+    .\156-Set-DefaultPrinterDocuWorks.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。DocuWorks をインストールしてから実行すること。

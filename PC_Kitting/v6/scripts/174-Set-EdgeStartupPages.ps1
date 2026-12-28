@@ -10,10 +10,10 @@
     このあと初めて Edge を開いたユーザー全員に、起動時のページが入る。
 
 .EXAMPLE
-    .\169-Set-EdgeStartupPages.ps1
+    .\174-Set-EdgeStartupPages.ps1
 
 .EXAMPLE
-    .\169-Set-EdgeStartupPages.ps1 -ListPath .\EdgeStartupUrls_営業部.txt
+    .\174-Set-EdgeStartupPages.ps1 -ListPath .\EdgeStartupUrls_営業部.txt
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

@@ -11,7 +11,7 @@
     1つでも失敗したら、終了コード 1 で終わる。
 
 .EXAMPLE
-    .\103-New-KittingUsers.ps1
+    .\102-New-KittingUsers.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

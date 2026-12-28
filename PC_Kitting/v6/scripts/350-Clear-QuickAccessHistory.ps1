@@ -12,7 +12,7 @@
     ファイルそのものやフォルダーそのものは消さない。消えるのは履歴だけ。
 
 .EXAMPLE
-    .\310-Clear-QuickAccessHistory.ps1
+    .\350-Clear-QuickAccessHistory.ps1
 
 .NOTES
     実行したユーザーの履歴が消える。管理者でなくても動く。

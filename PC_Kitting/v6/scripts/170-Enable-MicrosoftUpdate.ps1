@@ -11,7 +11,7 @@
          (Windows に最初から入っている Microsoft.Update.ServiceManager を使う)
       2) 設定アプリのスイッチの状態(AllowMUUpdateService)を 1 にする
     Office などの更新も Windows Update で入るようになるので、
-    Windows Update(350)より前に実行する。
+    Windows Update(315)より前に実行する。
 
 .NOTES
     管理者として開いたPowerShellで実行すること。インターネット接続が必要。

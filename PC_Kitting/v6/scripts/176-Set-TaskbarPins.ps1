@@ -10,7 +10,7 @@
     既にログオンしたことのあるユーザーには効かない(そのユーザーは手作業で外す)。
 
 .EXAMPLE
-    .\172-Set-TaskbarPins.ps1
+    .\176-Set-TaskbarPins.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

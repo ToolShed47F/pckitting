@@ -9,7 +9,7 @@
     すでにミュートなら何もしない。
 
 .EXAMPLE
-    .\160-Set-VolumeMute.ps1
+    .\168-Set-VolumeMute.ps1
 
 .NOTES
     管理者でなくても動く。

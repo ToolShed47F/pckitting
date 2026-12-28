@@ -8,7 +8,7 @@
     すでに空なら何もしない。
 
 .EXAMPLE
-    .\330-Clear-RecycleBinAll.ps1
+    .\355-Clear-RecycleBinAll.ps1
 
 .NOTES
     実行したユーザーのゴミ箱が空になる。管理者でなくても動く。

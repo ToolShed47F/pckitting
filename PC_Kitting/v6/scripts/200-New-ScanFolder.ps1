@@ -3,7 +3,7 @@
     キッティング用: 複合機のスキャンの保存先フォルダ(ユーザーフォルダ直下の scan)を作り、そのユーザーだけが使えるように共有する。
 
 .DESCRIPTION
-    1. 103 で作った使用者ユーザーに決める。わからないときは一覧から選んでもらう(C:\Users\ユーザー名 のフォルダがあるユーザーだけ)
+    1. 102 で作った使用者ユーザーに決める。わからないときは一覧から選んでもらう(C:\Users\ユーザー名 のフォルダがあるユーザーだけ)
     2. C:\Users\ユーザー名\scan を作る
     3. 共有名 scan で共有し、共有のアクセス許可を「そのユーザーだけフルコントロール」にする
        複合機のアドレス帳には、このユーザーの名前とパスワードを登録する。
@@ -49,7 +49,7 @@ if ($profiles.Count -eq 0) {
     Exit-Script 1
 }
 
-# 103 で作った使用者がわかれば、その人に決める。わからないときだけ、一覧から選んでもらう
+# 102 で作った使用者がわかれば、その人に決める。わからないときだけ、一覧から選んでもらう
 $mainUser = Get-KittingMainUser
 $autoSelected = [bool]$mainUser
 if ($mainUser) {
@@ -58,7 +58,7 @@ if ($mainUser) {
         Write-Host "[NG] $($mainUser.Name) は、まだ一度もログオンしていません。一度ログオンしてから実行してください。" -ForegroundColor Red
         Exit-Script $EXIT_NG
     }
-    Write-Host "  使用者(103 で作ったユーザー): $($target.Name)"
+    Write-Host "  使用者(102 で作ったユーザー): $($target.Name)"
 } else {
     Write-Host "`n--- ユーザーフォルダのあるユーザー ---"
     for ($i = 0; $i -lt $profiles.Count; $i++) { Write-Host ("  {0}: {1}  ({2})" -f ($i + 1), $profiles[$i].Name, $profiles[$i].Path) }

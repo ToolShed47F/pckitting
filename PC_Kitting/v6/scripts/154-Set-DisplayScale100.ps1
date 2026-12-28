@@ -11,7 +11,7 @@
     前のバージョンで入れた「カスタム スケーリング」が残っていれば外す。
 
 .EXAMPLE
-    .\112-Set-DisplayScale100.ps1
+    .\154-Set-DisplayScale100.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
