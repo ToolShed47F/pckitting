@@ -611,6 +611,7 @@ function pictureHtml(ref,alt,look){
     const u=esc(ref.trim());
     return look.final?'<a class="ext" href="'+esc(/^\s*https?:/i.test(ref)?ref.trim():imgPath(ref))+'">外の画像: '+u+'</a>':'<button type="button" class="ext" data-u="'+esc(ref)+'">外の画像を表示する<span>'+u+'</span></button>';
   }
+  if(look.missing&&look.missing.has(ref))return '<span class="noimg">画像が見つかりません: '+esc(ref)+'</span>';
   const url=look.src(ref);
   return '<span class="pic"><img tabindex="0" role="button" data-u="'+esc(ref)+'"'+(url?' src="'+url+'"':'')+' alt="'+esc(alt)+'" aria-label="'+esc(imageLabel(ref,alt))+'">'+markSvg(ref)+(look.edit?'<button type="button" class="mk" data-u="'+esc(ref)+'">描き込む</button>':'')+'</span>';
 }
@@ -1147,14 +1148,15 @@ $('pdone').onclick=async()=>{
 };
 
 // ───── 保存 ─────
-function download(name,body,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);say(name+' を保存しました');}
+function download(name,body,type,note=''){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);say(name+' を保存しました'+note);}
 const fileName=()=>cur.title.replace(/[\\/:*?"<>|]/g,'_');
 const workName=()=>fileName()+'_編集用.html';
 $('savemd').onclick=()=>download(fileName()+'.md',src.value,'text/markdown');
 
 // images フォルダの画像。選んだフォルダと、軽くした結果を覚えておき、次の保存で使い回す
 let folder=null; // {find:名前からファイルを探す関数, done:名前 → {size,time,image}}
-let askFolder=false; // 見つからない画像があったので、次はフォルダを選び直してもらう
+let askFolder=false; // 「フォルダを選び直す」が押された
+const without=new Set(); // 「このまま保存する」と答えた、見つからない画像
 const FOLDER_KEY='images:'+HERE.replace(/[^\/]*$/,'');
 // フォルダの中の1つ。大文字と小文字の違いは気にしない
 async function childOf(dir,name,kind){
@@ -1182,41 +1184,51 @@ function findInList(files,ref){
   return files.find(x=>rel(x)===path||rel(x).endsWith('/'+path))||files.find(x=>rel(x).split('/').slice(1).join('/')===tail);
 }
 const pickList=()=>new Promise(ok=>{const i=$('fdir');i.onchange=()=>{const f=[...i.files];i.value='';ok(f);};i.oncancel=()=>ok(null);i.click();});
-// 画像が入っているフォルダを選んでもらう。やめたら null
+// 画像が入っているフォルダを選んでもらう。やめたら null、画像を入れずに保存するときは 'none'
 async function chooseFolder(){
   let known=null;try{known=window.showDirectoryPicker&&await dbGet(FOLDER_KEY)||null;}catch(e){}
   const read={mode:'read'},use=dir=>({find:ref=>findInDirectory(dir,ref),done:new Map()});
   try{if(known&&!askFolder&&await known.queryPermission(read)==='granted')return use(known);}catch(e){known=null;}
-  const how=await ask('文章で使っている画像を、保存するファイルの中に入れます。画像が入っているフォルダ（images）を選んでください。外部には送信しません。'+(window.showDirectoryPicker?'\n\nブラウザにファイルの表示の許可を聞かれたら、「許可」を押します。':''),[['やめる',null],...(known?[['前と同じ「'+known.name+'」を使う','known',!askFolder]]:[]),['フォルダを選ぶ','pick',!known||askFolder]]);
-  if(!how)return null;
+  const how=await ask('文章で使っている画像を、保存するファイルの中に入れます。画像が入っているフォルダ（images）を選んでください。外部には送信しません。'+(window.showDirectoryPicker?'\n\nブラウザにファイルの表示の許可を聞かれたら、「許可」を押します。':''),[['やめる',null],['画像を入れずに保存する','none'],...(known?[['前と同じ「'+known.name+'」を使う','known',!askFolder]]:[]),['フォルダを選ぶ','pick',!known||askFolder]]);
+  if(!how||how==='none')return how;
   if(how==='known')return await known.requestPermission(read)==='granted'?use(known):null;
   if(!window.showDirectoryPicker){const files=await pickList();return files&&{find:async ref=>findInList(files,ref),done:new Map()};}
   let start=known;try{start=start||await dbGet(DIR_KEY)||await dbGet('dir:last');}catch(e){}
   try{const dir=await showDirectoryPicker({...read,...(start?{startIn:start}:{})});dbPut(FOLDER_KEY,dir).catch(()=>{});return use(dir);}
   catch(e){if(e.name==='AbortError')return null;throw e;}
 }
-// 保存するファイルに入れる、images フォルダの画像を集める。やめたときと、見つからない画像があるときは null
+// 保存するファイルに入れる、images フォルダの画像を集める。やめたときは null。入れられなかった画像の名前は、結果の missing に入れる
 async function folderImages(){
-  const need=[...cur.refs].filter(r=>!images.has(r)&&!isOutside(r)&&safe(r)!=='#'),got=new Map(),missing=[];
-  if(!need.length)return got;
-  if(!folder){
-    try{folder=await chooseFolder();}catch(e){say('フォルダを開けませんでした: '+e.message);return null;}
-    if(!folder){say('保存をやめました');return null;}
+  const need=[...cur.refs].filter(r=>!images.has(r)&&!isOutside(r)&&safe(r)!=='#');
+  while(true){
+    const got=new Map(),missing=[];got.missing=missing;
+    if(!need.length)return got;
+    if(!folder){
+      let f;try{f=await chooseFolder();}catch(e){say('フォルダを開けませんでした: '+e.message);return null;}
+      if(!f){say('保存をやめました');return null;}
+      if(f==='none'){missing.push(...need);return got;}
+      folder=f;askFolder=false;
+    }
+    for(const [i,ref] of need.entries()){
+      say('画像をファイルに入れる準備をしています '+(i+1)+' / '+need.length);
+      try{
+        const file=await folder.find(ref);let hit=folder.done.get(ref);
+        if(!file)throw 0;
+        await file.slice(0,1).arrayBuffer(); // 選んだあとに入れ替わって読めなくなったファイルは、見つからない扱いにする
+        if(!hit||hit.size!==file.size||hit.time!==file.lastModified)folder.done.set(ref,hit={size:file.size,time:file.lastModified,image:await light(file)});
+        got.set(ref,hit.image);without.delete(ref);
+      }catch(e){missing.push(ref);}
+    }
+    // 1枚も見つからないときは、違うフォルダかもしれないので毎回聞く
+    if(!missing.length||got.size&&missing.every(x=>without.has(x)))return got;
+    say('');
+    const how=await ask('見つからない画像が'+missing.length+'枚あります。\n'+missing.slice(0,8).join('\n')+(missing.length>8?'\nほか'+(missing.length-8)+'枚':'')+'\n\nこのまま保存すると、見つからない画像のほかは全部入ります。',[['やめる',null],['フォルダを選び直す','again'],['このまま保存する','go',true]]);
+    if(!how){say('保存をやめました');return null;}
+    if(how==='go'){missing.forEach(x=>without.add(x));return got;}
+    folder=null;askFolder=true;
   }
-  for(const [i,ref] of need.entries()){
-    say('画像をファイルに入れる準備をしています '+(i+1)+' / '+need.length);
-    try{
-      const file=await folder.find(ref);let hit=folder.done.get(ref);
-      if(!file)throw 0;
-      await file.slice(0,1).arrayBuffer(); // 選んだあとに入れ替わって読めなくなったファイルは、見つからない扱いにする
-      if(!hit||hit.size!==file.size||hit.time!==file.lastModified)folder.done.set(ref,hit={size:file.size,time:file.lastModified,image:await light(file)});
-      got.set(ref,hit.image);
-    }catch(e){missing.push(ref);}
-  }
-  askFolder=missing.length>0;
-  if(missing.length){folder=null;say('見つからない画像: '+missing.join('、')+'（もう一度保存を押すとフォルダを選び直せます）');return null;}
-  return got;
 }
+const lackNote=extra=>extra.missing.length?'（入っていない画像: '+extra.missing.slice(0,3).join('、')+(extra.missing.length>3?' ほか'+(extra.missing.length-3)+'枚':'')+'）':'';
 // 保存するファイルを作る。先頭に番号だけを書いておき、上書きの前の確認で全体を読まなくて済むようにする
 async function build(extra){
   const id=newId(),text=src.value,markJson=markText(),used=new Map([...cur.refs].map(r=>[r,images.get(r)||extra.get(r)]).filter(x=>x[1])),docId=target.docId,base={text,marks:markJson,images};
@@ -1229,7 +1241,7 @@ async function build(extra){
   parts.push(html.slice(cut+13));
   return {id,base,blob:new Blob(parts,{type:'text/html'})};
 }
-async function saveWork(){const extra=await folderImages();if(extra)download(workName(),(await build(extra)).blob,'text/html');}
+async function saveWork(){const extra=await folderImages();if(extra)download(workName(),(await build(extra)).blob,'text/html',lackNote(extra));}
 $('savework').onclick=saveWork;
 
 // ファイルに入っている手順書の番号 {doc,id}。空なら {empty:true}、手順書でなければ null
@@ -1295,7 +1307,7 @@ async function overwrite(){
   if(saving)return;saving=true;
   const t=target;
   try{
-    if(!window.showSaveFilePicker){const extra=await folderImages();if(extra){download(workName(),(await build(extra)).blob,'text/html');say('このブラウザでは上書きできないので、新しいファイルで保存しました');}return;}
+    if(!window.showSaveFilePicker){const extra=await folderImages();if(extra){download(workName(),(await build(extra)).blob,'text/html');say('このブラウザでは上書きできないので、新しいファイルで保存しました'+lackNote(extra));}return;}
     let h=t.file,extra=null,accepted;
     if(!h&&!t.own){ // 名前を付けて保存。いまあるファイルを選ぶと、その時点でブラウザが中身を空にするので、画像の準備を先に済ませる
       extra=await folderImages();if(!extra)return;
@@ -1309,7 +1321,7 @@ async function overwrite(){
     }
     if(target!==t){say('別の文章に切り替わったので、保存をやめました');return;}
     say('保存しています');
-    if(await writeFile(t,h,extra,accepted))say(h.name+' に上書き保存しました');
+    if(await writeFile(t,h,extra,accepted))say(h.name+' に上書き保存しました'+lackNote(extra));
   }catch(e){
     if(e.name==='NotFoundError')t.file=null;
     say(e.name==='AbortError'?'保存をやめました':e.name==='NotFoundError'?'ファイルが見つかりません。もう一度押すと選び直せます':/^(SecurityError|NotAllowedError)$/.test(e.name)?'もう一度「上書き保存」を押してください':'保存できませんでした: '+e.message);
@@ -1322,7 +1334,7 @@ if(state)dbGet('file:'+HERE).then(h=>{if(h&&target.own&&!target.file)target.file
 $('save').onclick=async()=>{
   const extra=await folderImages();if(!extra)return;
   const pictures=[],src64=ref=>{const m=images.get(ref)||extra.get(ref);return m?'\u0001'+(pictures.push(m)-1)+'\u0001':screenSrc(ref);};
-  const r=render(src.value.replace(/\u0001/g,''),{final:true,src:src64}),name=fileName();
+  const r=render(src.value.replace(/\u0001/g,''),{final:true,src:src64,missing:new Set(extra.missing)}),name=fileName();
   const js=[r.html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'',
     r.html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':'',
     themeButton+'themeButton(document.getElementById("dark"));',
@@ -1330,7 +1342,7 @@ $('save').onclick=async()=>{
   const html='<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>'+$('docstyle').textContent+$('appstyle').textContent+'</style><script>'+$('themejs').textContent+'<\/script></head><body class="viewing'+(r.list?' hasside':'')+'"><div class="bar"><button id="dark" aria-pressed="false">ダーク</button></div><div class="work"><nav id="side" aria-label="目次">'+sideHtml(r.list)+'</nav><div class="view"><article class="doc" id="out">'+r.html+'</article></div></div><script>'+js+'<\/script></body></html>';
   const parts=html.split(/\u0001(\d+)\u0001/);
   for(let i=1;i<parts.length;i+=2){const m=pictures[+parts[i]];parts[i]='data:'+esc(imageType(m))+';base64,'+await imageBase64(m);}
-  download(name+'.html',new Blob(parts),'text/html');
+  download(name+'.html',new Blob(parts),'text/html',lackNote(extra));
 };
 
 // ───── 使い方と「ファイル」の一覧 ─────
