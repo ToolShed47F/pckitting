@@ -160,7 +160,7 @@ $targets = @(Get-Printer | Where-Object {
 
 if ($targets.Count -eq 0) {
     Write-Host 'DocuCentre / Apeos のプリンターが見つかりません。先にプリンターを追加してください。' -ForegroundColor Yellow
-    Exit-Script 0
+    Exit-Script $EXIT_SKIP
 }
 
 Write-Host "`n--- 対象のプリンター ---" -ForegroundColor Cyan
