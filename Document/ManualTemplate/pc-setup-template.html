@@ -77,8 +77,9 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 .doc .heads li{display:flex;align-items:flex-start;margin:0}
 .heads label{flex:none;padding:8px 10px 6px 0;line-height:0;cursor:pointer}
 .heads input{width:18px;height:18px;margin:0;accent-color:var(--link);cursor:pointer}
-.heads a{flex:1;padding:2px 0;color:var(--ink);text-decoration:none}
+.heads a{flex:1;display:flex;gap:.7em;padding:2px 0;color:var(--ink);text-decoration:none}
 .heads a:hover{color:var(--link);text-decoration:underline}
+.heads a span{color:var(--link);font-weight:700;min-width:1.2em;text-align:right}
 .heads+.toc{margin-top:16px}
 .doc h2,.doc h3{scroll-margin-top:16px}
 .copy{font:inherit;font-size:12px;line-height:1.4;min-width:5.6em;margin-left:6px;padding:3px 8px;border:1px solid var(--link);border-radius:4px;background:var(--bg);color:var(--head);cursor:pointer;vertical-align:middle}
@@ -206,7 +207,7 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <button id="redo">やり直す</button>
 <button id="img">画像を追加</button>
 <button id="toc" aria-pressed="false">目次</button>
-<button id="heads" aria-pressed="false">見出しチェック</button>
+<button id="heads" aria-pressed="false">手順チェック</button>
 <button id="text" aria-pressed="true">テキスト欄</button>
 <button id="dark" aria-pressed="false">ダーク</button>
 <details id="menu"><summary>ファイル</summary><div>
@@ -230,8 +231,8 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <h2>手順を増やす・消す・並べ替える</h2>
 <ol><li>「テキスト欄」を押して、左にテキストを出す</li><li>増やすときは、<code>###</code> で始まる行から次の <code>###</code> の手前までをコピーして、入れたい場所に貼り付ける</li><li>貼り付けた文字を直す。番号は自動で振り直される</li></ol>
 <p>消すときは同じ範囲を削除、並べ替えるときは切り取って貼り付けます。間違えたら「元に戻す」で戻せます。戻しすぎたら「やり直す」を押します。</p>
-<h2>冒頭に見出しのチェックリストを出す</h2>
-<p>「見出しチェック」を押すと、<code>##</code> の見出しがチェックボックスつきで冒頭に並びます。もう一度押すと消えます。文字を押すと、その見出しへ移ります。編集の画面で付けたチェックは、「上書き保存」でファイルに残ります。</p>
+<h2>冒頭に手順のチェックリストを出す</h2>
+<p>「手順チェック」を押すと、<code>###</code> の手順がチェックボックスつきで冒頭に並びます。もう一度押すと消えます。文字を押すと、その手順へ移ります。編集の画面で付けたチェックは、「上書き保存」でファイルに残ります。</p>
 <h2>画像を入れる</h2>
 <ol><li>左のテキスト欄で、画像を入れたい行をクリックする</li><li>「画像を追加」を押して画像を選ぶ</li><li><code>![ ]</code> のカッコの中に説明を書くと、画像の下に表示される</li></ol>
 <h2>画像に枠や矢印を描き込む</h2>
@@ -300,7 +301,7 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 作成日: 【日付】
 版: 1.0
 目次: あり
-見出しチェック: あり
+手順チェック: あり
 ---
 # パソコンセットアップ手順書
 新しいパソコンを、業務で使える状態にするまでの手順です。
@@ -530,14 +531,14 @@ function parseDoc(source){
   const lines=splitLines(source),blocks=[],meta=[];let title=null,toc=false,heads=false,i=0;
   const tail=(line,text,kind)=>field(line,lines[line].length-text.length,text.length,text,kind); // 行の終わりまでの文字
   const isOn=v=>!/^(なし|無し|off|no)?$/i.test(v.trim());
-  // 見出し。先頭の [x] は、冒頭のチェックリストのチェック
-  const headline=(line,text)=>{const c=text.match(/^\[([ xX])\]\s+(.+)$/);return {type:'h2',line,checked:!!c&&c[1]!==' ',field:tail(line,c?c[2]:text,'heading')};};
+  // 手順の見出し。先頭の [x] は、冒頭のチェックリストのチェック
+  const stepHead=(line,text)=>{const c=text.match(/^\[([ xX])\]\s+(.+)$/);return {type:'step',line,checked:!!c&&c[1]!==' ',field:tail(line,c?c[2]:text,'heading')};};
   const front=frontMatter(lines);
   if(front){
     for(let k=front.start+1;k<front.end;k++){
       const m=lines[k].match(META);if(!m)continue;
       const name=m[2].trim();
-      if(name==='目次')toc=isOn(m[3]);else if(name==='見出しチェック')heads=isOn(m[3]);else meta.push([field(k,m[1].length,name.length,name,'metaKey'),tail(k,m[3],'text')]);
+      if(name==='目次')toc=isOn(m[3]);else if(name==='手順チェック')heads=isOn(m[3]);else meta.push([field(k,m[1].length,name.length,name,'metaKey'),tail(k,m[3],'text')]);
     }
     i=front.end+1;
   }
@@ -561,9 +562,9 @@ function parseDoc(source){
       while(i<lines.length&&!/^\s*```/.test(lines[i])){rows.push(field(i,0,lines[i].length,lines[i],'code'));i++;}
       i++;blocks.push({type:'code',rows});
     }
-    else if(m=l.match(/^#\s+(.+)/)){if(title)blocks.push(headline(i,m[1]));else title=tail(i,m[1],'heading');i++;}
-    else if(m=l.match(/^##\s+(.+)/)){blocks.push(headline(i,m[1]));i++;}
-    else if(m=l.match(/^###\s+(.+)/)){blocks.push({type:'step',field:tail(i,m[1],'heading')});i++;}
+    else if(m=l.match(/^#\s+(.+)/)){const f=tail(i,m[1],'heading');if(title)blocks.push({type:'h2',field:f});else title=f;i++;}
+    else if(m=l.match(/^##\s+(.+)/)){blocks.push({type:'h2',field:tail(i,m[1],'heading')});i++;}
+    else if(m=l.match(/^###\s+(.+)/)){blocks.push(stepHead(i,m[1]));i++;}
     else if(/^\s*>/.test(l)){
       const rows=[];let tag='';
       for(;i<lines.length&&/^\s*>/.test(lines[i]);i++){
@@ -652,9 +653,9 @@ function blockHtml(b,look){
   }
 }
 // 冒頭のチェックリストの1行
-function headCheck(b,id,look){
+function headCheck(b,id,no,look){
   const t=tocText(b.field,look);
-  return '<li><label><input type="checkbox" aria-label="'+t+'"'+(b.checked?' checked':'')+(look.edit?' data-head="'+b.line+'"':'')+'></label><a href="#'+id+'">'+t+'</a></li>';
+  return '<li><label><input type="checkbox" aria-label="'+t+'"'+(b.checked?' checked':'')+(look.edit?' data-head="'+b.line+'"':'')+'></label><a href="#'+id+'"><span>'+no+'</span><div>'+t+'</div></a></li>';
 }
 // 手順書全体。list は左の目次、refs は使っている画像の名前
 function render(source,look={}){
@@ -664,8 +665,8 @@ function render(source,look={}){
   const LAST='<section class="step last">',STEP='<section class="step">';
   const endStep=last=>{if(!inStep)return;html+='</section>';if(last)html=html.slice(0,stepAt)+LAST+html.slice(stepAt+STEP.length);inStep=false;};
   for(const b of doc.blocks){
-    if(b.type==='h2'){endStep(true);number=0;html+='<h2'+heading(b.field)+'</h2>';heads.push(headCheck(b,'s'+toc.length,look));}
-    else if(b.type==='step'){endStep(false);inStep=true;stepAt=html.length;number++;html+=STEP+'<span class="num">'+number+'</span><h3'+heading(b.field,number)+'</h3>';}
+    if(b.type==='h2'){endStep(true);number=0;html+='<h2'+heading(b.field)+'</h2>';}
+    else if(b.type==='step'){endStep(false);inStep=true;stepAt=html.length;number++;html+=STEP+'<span class="num">'+number+'</span><h3'+heading(b.field,number)+'</h3>';heads.push(headCheck(b,'s'+toc.length,number,look));}
     else if(b.type==='para'&&!html)lead.push(blockHtml(b,look)); // 最初の見出しより前の文章は、タイトルの下に出す
     else if(b.type!=='hr'||html)html+=blockHtml(b,look);
   }
@@ -673,7 +674,7 @@ function render(source,look={}){
   const metaHtml=doc.meta.map(([k,v])=>'<div><dt>'+fieldHtml(k,look)+'</dt><dd>'+fieldHtml(v,look)+'</dd></div>').join('');
   return {
     title:doc.title?doc.title.text.replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1'):'手順書',titled:!!doc.title,toc:doc.toc,heads:doc.heads,list:doc.toc?toc.join(''):'',refs:look.refs,
-    html:'<header><h1>'+(doc.title?fieldHtml(doc.title,look):'手順書')+'</h1>'+lead.join('')+'</header>'+(metaHtml?'<dl class="meta">'+metaHtml+'</dl>':'')+'<main>'+(doc.heads&&heads.length?'<nav class="heads" aria-label="見出しのチェックリスト"><b>チェックリスト</b><ul>'+heads.join('')+'</ul></nav>':'')+(doc.toc&&toc.length?'<nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav>':'')+html+'</main>'
+    html:'<header><h1>'+(doc.title?fieldHtml(doc.title,look):'手順書')+'</h1>'+lead.join('')+'</header>'+(metaHtml?'<dl class="meta">'+metaHtml+'</dl>':'')+'<main>'+(doc.heads&&heads.length?'<nav class="heads" aria-label="手順のチェックリスト"><b>チェックリスト</b><ul>'+heads.join('')+'</ul></nav>':'')+(doc.toc&&toc.length?'<nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav>':'')+html+'</main>'
   };
 }
 
@@ -867,7 +868,7 @@ $('edit').onclick=async()=>{
 src.addEventListener('compositionstart',()=>{composing=true;});out.addEventListener('compositionstart',()=>{composing=true;});
 src.addEventListener('compositionend',()=>{composing=midInput=false;});out.addEventListener('compositionend',()=>{composing=midInput=false;});
 src.oninput=()=>{typedInText=true;draw();};
-// 出す・出さないは、先頭の「目次:」「見出しチェック:」の行に書いておく
+// 出す・出さないは、先頭の「目次:」「手順チェック:」の行に書いておく
 function setOption(name,on){
   const lines=src.value.split('\n'),v=name+': '+(on?'あり':'なし'),front=frontMatter(lines);
   if(front){const k=lines.findIndex((x,i)=>i>front.start&&i<front.end&&x.split(/[:：]/)[0].trim()===name&&/[:：]/.test(x));if(k>0)lines[k]=v;else lines.splice(front.end,0,v);}
@@ -875,7 +876,7 @@ function setOption(name,on){
   newStep();setText(lines.join('\n'));say(name+(on?'を付けました':'を外しました'));
 }
 $('toc').onclick=()=>setOption('目次',!cur.toc);
-$('heads').onclick=()=>setOption('見出しチェック',!cur.heads);
+$('heads').onclick=()=>setOption('手順チェック',!cur.heads);
 function setText(t){src.value=t;typedInText=false;draw();}
 // 左のテキスト欄を出す・隠す（次に開いたときも同じ状態にする）
 function showText(on){document.querySelector('.work').classList.toggle('notext',!on);$('text').setAttribute('aria-pressed',on);}
