@@ -10,8 +10,9 @@
       1) Microsoft Update サービスを Windows Update に登録する
          (Windows に最初から入っている Microsoft.Update.ServiceManager を使う)
       2) 設定アプリのスイッチの状態(AllowMUUpdateService)を 1 にする
-    Office などの更新も Windows Update で入るようになるので、
+    .NET や SQL Server などの更新も Windows Update で入るようになるので、
     Windows Update(104)より前に実行する。
+    114 で入れる Office(クイック実行版)は対象外。Office が自分で更新する。
 
 .NOTES
     管理者として開いたPowerShellで実行すること。インターネット接続が必要。

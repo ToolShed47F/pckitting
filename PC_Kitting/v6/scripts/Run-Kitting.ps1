@@ -47,8 +47,9 @@ $Run = @(
     102   # PC名を変える(再起動は全部終わってから)
     103   # その他の Microsoft 製品の更新も受け取るをオンにする
     104   # Windows Updateを実行する
-    105   # プリンターを追加する
-    106   # プリンター情報を取得するをクリック
+    105   # フォントを追加する
+    106   # プリンターを追加する
+    107   # プリンター情報を取得するをクリック
     108   # 社内のネットワークをプライベートにする
     110   # ファイルとプリンターの共有をオンにする
     112   # アプリのアンインストール（一部）RemoveApps.txtに書いたもの
@@ -59,13 +60,12 @@ $Run = @(
     122   # DocuWorks 8のインストール
     124   # DocuWorks 8 アップデート
     126   # DocuWorks 8 オプション
-    128   # ESETのインストール
-    130   # スキャナーのNSU3をインストールする
-    132   # ENP288をインストールする プロジェクター関係
-    134   # TEPRA_SR5900Pのドライバーをインストールする
+    128   # スキャナーのNSU3をインストールする
+    130   # ENP288をインストールする プロジェクター関係
+    132   # TEPRA_SR5900Pのドライバーをインストールする
+    134   # ESETのインストール(アプリ類の最後)
     # ▼ ここから下は自動で進む
     150   # SMB1 のサーバー機能を有効にする
-    152   # フォントを追加する
     154   # ディスプレイの拡大率を 100% にする
     156   # 通常使うプリンターを DocuWorks Printer にする
     158   # プリンターを白黒既定にする
@@ -84,7 +84,7 @@ $Run = @(
 
     # --- 第2段(200~299): 使用者ユーザーで一度ログオンしたあと、管理者で実行 ---
     200   # scan フォルダーを作って共有する(使用者のユーザーフォルダーができてから)
-    210   # 作業用ユーザーを消す
+    210   # 作業用ユーザー(Settei)を削除する
 
     # --- 第3段(300~399): 使用者ユーザーでログオンして、そのユーザーで実行(管理者でなくてよい) ---
     # ▼ 画面の操作や確認が要るもの
@@ -105,6 +105,8 @@ $Run = @(
 
 # 途中で再起動がかかる手順。流す直前に、そこまでの結果の一覧を出す
 $REBOOT_STEPS = @(360)
+# 終わったあとに、続けるか区切るかを聞く手順。区切ると、次に同じ .bat を流したときに続きから始められる
+$PAUSE_STEPS = @(104)
 
 . (Join-Path $PSScriptRoot 'Kitting-Common.ps1')   # 共通の関数を読み込む
 
@@ -224,6 +226,33 @@ if (Test-Path -LiteralPath $SELECT_FILE) {
         if ($line -match '^\s*(\d+)\s*$') { $offSet[[int]$Matches[1]] = $true }
     }
 }
+
+# 前に区切って終わっていれば、続きから流すかを聞く。区切った場所は log の「続きから.txt」に「SID 番号」で残してある
+#   (PC名は再起動で変わるので、PCごとに違うユーザーの SID で見分ける)
+$RESUME_FILE = Join-Path $logDir '続きから.txt'
+$mySid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+function Get-ResumeLines { @(Get-Content -LiteralPath $RESUME_FILE -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_ -match '^S-1-\S+ \d+$' }) }
+# このユーザーの分を書き換える($Num が 0 なら消すだけ)。書けたら $true を返す
+function Set-ResumeStep([int]$Num) {
+    $lines = @(Get-ResumeLines | Where-Object { -not $_.StartsWith("$mySid ") })
+    if ($Num) { $lines += "$mySid $Num" }
+    try {
+        [IO.File]::WriteAllLines($RESUME_FILE, [string[]]$lines, (New-Object Text.UTF8Encoding($true)))
+        return $true
+    } catch { return $false }
+}
+$resume = Get-ResumeLines | Where-Object { $_.StartsWith("$mySid ") } | Select-Object -Last 1
+if ($resume) {
+    $resumeNum = [int]$resume.Split(' ')[1]
+    if ($resumeNum -in $steps) {
+        Write-Host "`n前回は途中で区切りました。続きは $resumeNum($($desc[$resumeNum]))からです。" -ForegroundColor Cyan
+        if (Read-KittingYesNo '続きから流しますか?(N なら最初から)') {
+            $steps = @($steps[[array]::IndexOf($steps, $resumeNum)..($steps.Count - 1)])
+            $ph.Label += '(続き)'
+        }
+        [void](Set-ResumeStep 0)
+    }
+}
 $offCount = @($steps | Where-Object { $offSet.ContainsKey($_) }).Count
 $total = $steps.Count - $offCount
 # 画面に出る内容を、詳細ログにも残す
@@ -294,6 +323,7 @@ function Show-Summary([string]$Suffix = '') {
 $results = @()
 $needRestart = $false
 $signOut = $false
+$pauseNext = 0   # 区切ったとき、次に流す番号
 $KITTING_RUNNER = $true   # 子のスクリプトが、ここから流されているかを見分けるための印
 $i = 0
 foreach ($n in $steps) {
@@ -353,10 +383,26 @@ foreach ($n in $steps) {
         break
     }
     if ($signOut) { break }   # 残りの手順は、ログオンし直してから流す
+
+    if ($n -in $PAUSE_STEPS) {
+        $rest = @($steps | Select-Object -Skip ([array]::IndexOf($steps, $n) + 1) | Where-Object { -not $offSet.ContainsKey($_) })
+        if ($rest.Count -gt 0) {
+            Write-Host "`n--- このまま続けるか、ここで区切るか ---" -ForegroundColor Cyan
+            if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') {
+                Write-Host '  Windows Update が、再起動を待っています。' -ForegroundColor Yellow
+            }
+            Write-Host "  1 : このまま続ける(次は $($rest[0]) $($desc[$rest[0]]))"
+            Write-Host '  2 : ここで区切る(再起動するとき。あとで続きから流せる)'
+            do { $a = (Read-Host '番号').Trim() } until ($a -match '^[12１２]$')
+            if ($a -match '^[2２]$') { $pauseNext = $rest[0]; break }
+        }
+    }
 }
 
 # ───────── 結果のまとめ ─────────
-if ($signOut) { Show-Summary '(サインアウトの前まで)' } else { Show-Summary }
+if ($signOut) { Show-Summary '(サインアウトの前まで)' }
+elseif ($pauseNext) { Show-Summary '(区切るまで)' }
+else { Show-Summary }
 $ng   = @($results | Where-Object State -eq 'NG').Count
 $ok   = @($results | Where-Object State -eq 'OK').Count
 $none = @($results | Where-Object State -eq 'NONE').Count
@@ -372,7 +418,14 @@ if ($signOut) {
     exit 1
 }
 
-if ($needRestart) {
+# 区切ったとき
+if ($pauseNext) {
+    Write-Host "`n  ここで区切りました。再起動してかまいません。" -ForegroundColor Cyan
+    Write-Host "  再起動したら、$env:USERNAME でログオンして、同じ .bat をもう一度流してください。"
+    if (Set-ResumeStep $pauseNext) { Write-Host "  続き($pauseNext $($desc[$pauseNext]))から流せます。" }
+    else { Write-Host "  [注意] 区切った場所を記録できませんでした。最初から流れるので、済んだ手順は Enter でとばしてください。" -ForegroundColor Yellow }
+}
+elseif ($needRestart) {
     Write-Host "`n  再起動すると反映される設定があります。全部の段が終わったあとに、1回だけ再起動してください。" -ForegroundColor Yellow
 }
 if ($ng -gt 0 -or $none -gt 0) { exit 1 }
