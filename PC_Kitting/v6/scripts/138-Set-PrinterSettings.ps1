@@ -38,6 +38,7 @@ public static class PrinterDialog {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr result);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
 
     // そのプロセスが出しているダイアログ(無ければ 0)
@@ -65,8 +66,13 @@ public static class PrinterDialog {
         return found;
     }
     public static void Front(IntPtr h) { SetForegroundWindow(h); }
-    public static void SelectTab(IntPtr dialog, int index) { PostMessage(dialog, 0x0465, (IntPtr)index, IntPtr.Zero); }   // PSM_SETCURSEL
-    public static void Click(IntPtr button) { PostMessage(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); }                    // BM_CLICK
+    // タブを切り替える(PSM_SETCURSEL)。タブの中身を作り終えるまで待つ(15秒まで)
+    public static void SelectTab(IntPtr dialog, int index) {
+        IntPtr r;
+        SendMessageTimeout(dialog, 0x0465, (IntPtr)index, IntPtr.Zero, 0, 15000, out r);
+    }
+    // ボタンを押す(BM_CLICK)。開いた画面が閉じるのは待たない
+    public static void Click(IntPtr button) { PostMessage(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); }
 }
 '@
 
@@ -84,7 +90,7 @@ function Open-CommunicationDialog($Process) {
     $button = [PrinterDialog]::FindChild($dialog, $BUTTON)
     for ($t = 0; $t -lt 15 -and $button -eq [IntPtr]::Zero; $t++) {   # タブの番号が違うドライバーなら、順に開いて探す
         [PrinterDialog]::SelectTab($dialog, $t)
-        Start-Sleep -Milliseconds 400
+        Start-Sleep -Milliseconds 200
         $button = [PrinterDialog]::FindChild($dialog, $BUTTON)
     }
     if ($button -eq [IntPtr]::Zero) { return $false }
@@ -119,6 +125,7 @@ if ($targets.Count -gt 0) {
   1. 「プリンター本体から情報を取得」を押す
   2. 取得できたら、OK で閉じる(後ろのプロパティの画面も OK で閉じる)
 閉じると、次のプリンターが開きます。
+「プリンターの検索」が出たら、プリンターにつながっていません。キャンセルで全部閉じて、最後に N を入れてください。
 '@ -ForegroundColor Yellow
 }
 $n = 0
