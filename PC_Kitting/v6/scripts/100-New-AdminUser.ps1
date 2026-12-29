@@ -9,6 +9,7 @@
         Enter … サインアウトする。作った管理者でログオンし、「2_管理者ユーザーで実行.bat」で続きを進める
         N     … サインアウトしない
     ユーザー名を聞かれたときに Enter だけなら、作らずにとばす(サインアウトもしない)。
+    config\AdminUser.txt に名前を書いておくと、Enter だけでその名前になる。このときは N でとばす。
 
 .EXAMPLE
     .\100-New-AdminUser.ps1
@@ -27,7 +28,10 @@ if (-not (Test-KittingAdmin)) {
 Write-Host '=== 管理者ユーザーの作成(Administrators、パスワード無期限) ===' -ForegroundColor Cyan
 
 # 1. 入力
-$name = Read-UserName '管理者'
+$ADMIN_FILE = Join-Path (Split-Path $PSScriptRoot) 'config\AdminUser.txt'   # 無くてもよい
+$default = Get-Content -LiteralPath $ADMIN_FILE -Encoding UTF8 -ErrorAction SilentlyContinue |
+    ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') } | Select-Object -First 1
+$name = Read-UserName '管理者' $default
 if (-not $name) {
     Write-Host '[SKIP] 管理者ユーザーは作成しませんでした' -ForegroundColor Yellow
     exit $EXIT_SKIP

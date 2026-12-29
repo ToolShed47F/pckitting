@@ -88,24 +88,36 @@ function Select-KittingUser([string]$Message, $Users) {
 $SID_ADMINISTRATORS = 'S-1-5-32-544'
 $SID_USERS          = 'S-1-5-32-545'
 
-# 作るユーザーの名前を聞く。Enter だけなら空を返す
-function Read-UserName([string]$Label) {
+# 作るユーザーの名前として使えない理由を返す(使えるなら空)
+function Get-UserNameProblem([string]$Name) {
+    if ($Name.Length -gt 20) { return '20文字以内にしてください。' }
+    if ($Name -match '["/\\\[\]:;|=,+*?<>@]') { return '次の記号は使えません: " / \ [ ] : ; | = , + * ? < > @' }
+    if (Get-LocalUser -Name $Name -ErrorAction SilentlyContinue) { return "$Name は既にこのPCにいます。" }
+    return ''
+}
+
+# 作るユーザーの名前を聞く。とばすときは空を返す
+#   $Default が無いとき … Enter だけでとばす
+#   $Default があるとき … Enter だけで $Default に決める。とばすときは N(もういるなど、使えない名前なら無いときと同じ)
+function Read-UserName([string]$Label, [string]$Default = '') {
+    if ($Default) {
+        $problem = Get-UserNameProblem $Default
+        if ($problem) {
+            Write-Host "  設定ファイルの名前($Default)は使いません: $problem" -ForegroundColor Yellow
+            $Default = ''
+        }
+    }
+    $hint = if ($Default) { "Enterで「$Default」。作らないなら N" } else { 'ログオン名。作成済みなら Enter だけでとばす' }
     while ($true) {
-        $name = (Read-Host "$Label のユーザー名(ログオン名。作成済みなら Enter だけでとばす)").Trim()
+        $name = (Read-Host "$Label のユーザー名($hint)").Trim()
+        if ($Default) {
+            if (-not $name) { return $Default }
+            if ($name -match '^[nNｎＮ]$') { return '' }
+        }
         if (-not $name) { return '' }
-        if ($name.Length -gt 20) {
-            Write-Host '  20文字以内にしてください。' -ForegroundColor Yellow
-            continue
-        }
-        if ($name -match '["/\\\[\]:;|=,+*?<>@]') {
-            Write-Host '  次の記号は使えません: " / \ [ ] : ; | = , + * ? < > @' -ForegroundColor Yellow
-            continue
-        }
-        if (Get-LocalUser -Name $name -ErrorAction SilentlyContinue) {
-            Write-Host "  $name は既にこのPCにいます。別の名前にするか、Enter だけでとばしてください。" -ForegroundColor Yellow
-            continue
-        }
-        return $name
+        $problem = Get-UserNameProblem $name
+        if (-not $problem) { return $name }
+        Write-Host "  $problem" -ForegroundColor Yellow
     }
 }
 
