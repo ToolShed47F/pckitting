@@ -11,7 +11,7 @@ $step = @{
     Open      = 'C:\Program Files (x86)\EPSON Projector\EasyMP Network Projection V2\EMP_NSC.exe'
     Guide     = @'
 画面の案内どおりに進めてください。
-終わったら(インストーラーの画面が閉じたら)、このターミナルに戻って Enter を押してください。
+終わったら、このターミナルに戻って Enter を押してください。
 '@
 }
 exit (Invoke-ManualStep @step)
