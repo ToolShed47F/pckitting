@@ -83,6 +83,8 @@
   130   installers\ENP288\ENP288Setup.exe
   132   installers\TEPRA_SR5900P\SetUp.exe
   134   installers\ESET Endpoint Security\Ver.13.1.2047.0\ees_nt64_full_JPN.msi
+  205   installers\CoworkStorage\コワークストレージドライブ 1.0.22677 (x64-ja).msi
+  307   installers\CoworkStorage\一般ユーザー用 (コワークストレージ).ff-profile
   Office、Report Viewer、プリンタードライバーの場所は、設定ファイルに書く(→ 4)。
   版が変わってフォルダー名やファイル名が変わったら、その手順の Open の行を直す。
 
@@ -140,12 +142,14 @@
 
 ■ 第2段 … 使用者ユーザーで一度ログオンしたあと、管理者で流す
   200  scan フォルダーを作って共有する
+  205  コワークストレージドライブのインストール(手作業)
   210  作業用ユーザー(Settei)を削除する
 
 ■ 第3段 … 使用者ユーザーでログオンして、そのまま流す(管理者にしない)
  [画面の操作や確認があるもの]
   300  DocuWorks 8 のリンク設定(手作業)
   305  EasyMP の接続モードの設定(手作業)
+  307  コワークストレージのプロファイルを開く(手作業。205 で入れてから)
   310  HP サポートアシスタントで更新(手作業)
   320  Edge の履歴で削除するデータの選択(手作業)
   325  ダウンロードフォルダーの中身を消す(Y/N)
