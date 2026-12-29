@@ -15,10 +15,12 @@
         kitting_段_PC名_日時.log       … 手順ごとの成否のまとめ
         kitting_段_PC名_日時_詳細.log  … 画面に出た内容の全部(失敗の原因はこちらを見る)
     - 既定は失敗しても続行。
-    - 各スクリプトの終了コード: 0=成功 / 1=失敗 / 2=とばした / 3010=成功(再起動が必要)
+    - 各スクリプトの終了コード: 0=成功 / 1=失敗 / 2=とばした / 3010=成功(再起動が必要) / 3011=成功(サインアウトする)
 
 .EXAMPLE
     .\Run-Kitting.ps1 -Phase 1     # 第1段
+    .\Run-Kitting.ps1 -Phase 1 -To 100     # 第1段のうち、管理者を作ってサインアウトするまで(1_ の .bat)
+    .\Run-Kitting.ps1 -Phase 1 -From 101   # 第1段の残り(2_ の .bat)
     .\Run-Kitting.ps1              # どの段を流すか聞いてくる
     .\Run-Kitting.ps1 -Phase 1 -StopOnError   # 失敗したら止める
 
@@ -28,6 +30,8 @@
 param(
     [ValidateSet(0, 1, 2, 3)]
     [int]$Phase = 0,       # 流す段(0 なら聞く)
+    [int]$From = 0,        # この番号から流す(0 なら段の最初から)
+    [int]$To = 0,          # この番号まで流す(0 なら段の最後まで)
     [switch]$StopOnError   # 付けると、失敗した時点で止める(既定は続行)
 )
 
@@ -38,9 +42,12 @@ param(
 $Run = @(
     # --- 第1段(100~199): 管理者で実行(使用者ユーザーが初めてログオンする前) ---
     # ▼ 入力や画面の操作が要るもの(134 が終われば、あとは最後まで放っておける)
-    100   # PC名を変える(再起動は全部終わってから)
-    102   # 管理者ユーザーと使用者ユーザーを作る
-    104   # プリンターを追加する
+    100   # 管理者ユーザーを作る(作ったらサインアウト)
+    101   # 使用者ユーザーを作る
+    102   # PC名を変える(再起動は全部終わってから)
+    103   # その他の Microsoft 製品の更新も受け取るをオンにする
+    104   # Windows Updateを実行する
+    105   # プリンターを追加する
     106   # プリンター情報を取得するをクリック
     108   # 社内のネットワークをプライベートにする
     110   # ファイルとプリンターの共有をオンにする
@@ -67,7 +74,6 @@ $Run = @(
     164   # 画面のタイムアウトを「なし」にする
     166   # ふたを閉じたときに何もしない(ノートPC)
     168   # 音量をミュートにする
-    170   # その他の Microsoft 製品の更新も受け取るをオンにする
     172   # 信頼済みサイトをインターネットオプションに追加する
     174   # Edge の起動時のページをGoogleにする
     176   # タスクバーのピン留めを外す（一部）
@@ -85,7 +91,6 @@ $Run = @(
     300   # DocuWorks 8を起動してリンク設定をする
     305   # EasyMPを起動して接続モードの既定を設定する
     310   # HPサポートアシスタントを起動して、更新をかける
-    315   # Windows Updateを実行する
     320   # Edgeの履歴で削除するデータの選択
     325   # ダウンロードフォルダーの中身を消す(Y/Nの確認あり)
     # ▼ 自動で進む
@@ -120,6 +125,8 @@ if ($Phase -eq 0) {
     }
 }
 $ph = $PHASES[$Phase]
+if ($From) { $ph.Min = [Math]::Max($ph.Min, $From); $ph.Label += " $From から" }
+if ($To)   { $ph.Max = [Math]::Min($ph.Max, $To);   $ph.Label += " $To まで" }
 
 # 管理者が要る段か / 第3段を管理者で流そうとしていないか
 $isAdmin = Test-KittingAdmin
@@ -236,7 +243,7 @@ Out-Line ('=' * $RULE_W) 'Cyan'
 Out-Line '   P C   キ ッ テ ィ ン グ' 'White'
 Out-Line ('   ' + $ph.Label) 'Cyan'
 Out-Line ('-' * $RULE_W) 'DarkCyan'
-# 100 で名前を変えて再起動を待っている間は、前のPC名を出さない
+# 102 で名前を変えて再起動を待っている間は、前のPC名を出さない
 if (-not (Test-KittingRenamePending)) { Out-Line ('   PC名     : ' + $env:COMPUTERNAME) 'Gray' }
 Out-Line ('   機種     : ' + $model) 'Gray'
 Out-Line ('   ユーザー : ' + $env:USERNAME + $(if ($isAdmin) { '(管理者として実行中)' } else { '' })) 'Gray'
@@ -286,6 +293,8 @@ function Show-Summary([string]$Suffix = '') {
 # ───────── 1つずつ実行 ─────────
 $results = @()
 $needRestart = $false
+$signOut = $false
+$KITTING_RUNNER = $true   # 子のスクリプトが、ここから流されているかを見分けるための印
 $i = 0
 foreach ($n in $steps) {
     $label = if ($desc.ContainsKey($n)) { $desc[$n] } else { '' }
@@ -321,6 +330,7 @@ foreach ($n in $steps) {
             $EXIT_OK      { }
             $EXIT_SKIP    { $state = 'SKIP'; $note = 'とばしました' }
             $EXIT_RESTART { $needRestart = $true; $note = '再起動すると反映されます' }
+            $EXIT_SIGNOUT { $signOut = $true; $note = 'サインアウトします' }
             default       { $state = 'NG'; $note = "終了コード $global:LASTEXITCODE" }
         }
     } catch {
@@ -342,10 +352,11 @@ foreach ($n in $steps) {
         Out-Line '  -StopOnError のため、ここで止めます。' 'Yellow'
         break
     }
+    if ($signOut) { break }   # 残りの手順は、ログオンし直してから流す
 }
 
 # ───────── 結果のまとめ ─────────
-Show-Summary
+if ($signOut) { Show-Summary '(サインアウトの前まで)' } else { Show-Summary }
 $ng   = @($results | Where-Object State -eq 'NG').Count
 $ok   = @($results | Where-Object State -eq 'OK').Count
 $none = @($results | Where-Object State -eq 'NONE').Count
@@ -354,6 +365,12 @@ Set-Title ("キッティング 第{0}段  完了  成功 {1} / 失敗 {2}" -f $P
 
 # ───────── 次にやることの案内 ─────────
 if ($transcript) { Stop-Transcript | Out-Null }
+
+# 100 でサインアウトを選んだとき(ログを書き終えてからサインアウトする)
+if ($signOut) {
+    if (Invoke-KittingSignOut) { exit 0 }
+    exit 1
+}
 
 if ($needRestart) {
     Write-Host "`n  再起動すると反映される設定があります。全部の段が終わったあとに、1回だけ再起動してください。" -ForegroundColor Yellow

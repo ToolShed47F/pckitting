@@ -11,12 +11,14 @@
         1    … 失敗
         2    … とばした(担当者が中止した、このPCには関係ない など)
         3010 … 成功。ただし再起動すると反映される
+        3011 … 成功。このあとサインアウトする(Run-Kitting.ps1 が結果を残してからサインアウトする。100 だけが使う)
 #>
 
 $EXIT_OK      = 0
 $EXIT_NG      = 1
 $EXIT_SKIP    = 2
 $EXIT_RESTART = 3010
+$EXIT_SIGNOUT = 3011
 
 # 管理者として実行しているか
 function Test-KittingAdmin {
@@ -39,7 +41,7 @@ function Read-KittingYesNo([string]$Message) {
     }
 }
 
-# 102 で作った使用者ユーザーを覚えておくファイル(200 が scan フォルダーを作る相手を自動で選ぶのに使う)
+# 101 で作った使用者ユーザーを覚えておくファイル(200 が scan フォルダーを作る相手を自動で選ぶのに使う)
 #   PC には残さず、キッティングのフォルダー(USB)の log に書く。
 #   名前はあとで変わることがあるので、変わらない番号(SID)を1行に1人ずつ書く。
 #   SID は PC ごとに違うので、何台分たまっても、このPCの使用者だけが見つかる。
@@ -72,6 +74,119 @@ function Select-KittingUser([string]$Message, $Users) {
         if ($a -match '^\d{1,3}$' -and [int]$a -ge 1 -and [int]$a -le $Users.Count) { return $Users[[int]$a - 1] }
         Write-Host "  一覧にありません: $a" -ForegroundColor Yellow
     }
+}
+
+# ───────── ユーザーを作る(100 と 101 で使う) ─────────
+# グループはSIDで指定(OSの言語に関係なく動く)
+$SID_ADMINISTRATORS = 'S-1-5-32-544'
+$SID_USERS          = 'S-1-5-32-545'
+
+# 作るユーザーの名前を聞く。Enter だけなら空を返す
+function Read-UserName([string]$Label) {
+    while ($true) {
+        $name = (Read-Host "$Label のユーザー名(ログオン名。作成済みなら Enter だけでとばす)").Trim()
+        if (-not $name) { return '' }
+        if ($name.Length -gt 20) {
+            Write-Host '  20文字以内にしてください。' -ForegroundColor Yellow
+            continue
+        }
+        if ($name -match '["/\\\[\]:;|=,+*?<>@]') {
+            Write-Host '  次の記号は使えません: " / \ [ ] : ; | = , + * ? < > @' -ForegroundColor Yellow
+            continue
+        }
+        if (Get-LocalUser -Name $name -ErrorAction SilentlyContinue) {
+            Write-Host "  $name は既にこのPCにいます。別の名前にするか、Enter だけでとばしてください。" -ForegroundColor Yellow
+            continue
+        }
+        return $name
+    }
+}
+
+function ConvertTo-PlainText([Security.SecureString]$Secure) {
+    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Secure)
+    try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+}
+
+# パスワードを2回聞いて、合っていれば返す(-Required を付けると、空を許さない)
+function Read-Password([string]$Name, [switch]$Required) {
+    while ($true) {
+        $pw1 = Read-Host "$Name のパスワード" -AsSecureString
+        $pw2 = Read-Host "$Name のパスワード(確認のためもう一度)" -AsSecureString
+        if ((ConvertTo-PlainText $pw1) -cne (ConvertTo-PlainText $pw2)) {
+            Write-Host '  パスワードが一致しません。もう一度入力してください。' -ForegroundColor Yellow
+            continue
+        }
+        if ($pw1.Length -eq 0) {
+            if ($Required) {
+                Write-Host '  管理者のパスワードは空にできません。' -ForegroundColor Yellow
+                continue
+            }
+            Write-Host '  パスワードが空のユーザーでは、複合機から scan フォルダーに保存できません。' -ForegroundColor Yellow
+            if (-not (Read-KittingYesNo '  空のままでいいですか?')) { continue }
+        }
+        return $pw1
+    }
+}
+
+# 1人分を作る。全部うまくいったら $true を返す
+function New-KittingUser($Info) {
+    $ok = $true
+    try {
+        $params = @{ Name = $Info.Name; FullName = $Info.FullName; ErrorAction = 'Stop' }
+        if ($Info.Password.Length -eq 0) { $params.NoPassword = $true }
+        else { $params.Password = $Info.Password }
+        New-LocalUser @params | Out-Null
+    } catch {
+        Write-Host "[NG] $($Info.Name) を作成できませんでした: $($_.Exception.Message)" -ForegroundColor Red
+        return $false
+    }
+    # パスワードを無期限にする(-NoPassword と -PasswordNeverExpires は New-LocalUser で一緒に使えないので、作ったあとで設定する)
+    try {
+        Set-LocalUser -Name $Info.Name -PasswordNeverExpires $true -ErrorAction Stop
+    } catch {
+        Write-Host "[NG] $($Info.Name) のパスワードを無期限にできませんでした: $($_.Exception.Message)" -ForegroundColor Red
+        $ok = $false
+    }
+    try {
+        Add-LocalGroupMember -SID $Info.GroupSid -Member $Info.Name -ErrorAction Stop
+        Write-Host "[OK] $($Info.Name) を作成しました($($Info.Label))" -ForegroundColor Green
+    } catch {
+        Write-Host "[NG] $($Info.Name) は作成しましたが、グループに追加できませんでした: $($_.Exception.Message)" -ForegroundColor Red
+        $ok = $false
+    }
+    return $ok
+}
+
+# 作る内容を見せて、Y ならユーザーを作る。終了コード(成功・失敗・とばした)を返す
+function Invoke-KittingUserCreation($Info) {
+    Write-Host "`n--- この内容で作成します ---" -ForegroundColor Cyan
+    $pwText = if ($Info.Password.Length -eq 0) { '空' } else { '設定あり' }
+    Write-Host ("  {0}: {1}  フルネーム: {2}  パスワード: {3}" -f $Info.Label, $Info.Name, $Info.FullName, $pwText)
+    if (-not (Read-KittingYesNo '作成しますか?')) {
+        Write-Host '中止しました。何も作成していません。' -ForegroundColor Yellow
+        return $EXIT_SKIP
+    }
+    Write-Host ''
+    $ok = New-KittingUser $Info
+
+    Write-Host "`n--- ローカルユーザー ---"
+    Get-LocalUser | Format-Table Name, FullName, Enabled, PasswordExpires -AutoSize | Out-Host
+    Write-Host '--- Administrators グループ ---'
+    Get-LocalGroupMember -SID $SID_ADMINISTRATORS | Format-Table Name, PrincipalSource -AutoSize | Out-Host
+    if ($ok) { return $EXIT_OK }
+    return $EXIT_NG
+}
+
+# 今のユーザーをサインアウトする。始められなければ $false を返す
+function Invoke-KittingSignOut {
+    Write-Host 'サインアウトします...' -ForegroundColor Cyan
+    & "$env:SystemRoot\System32\shutdown.exe" /l | Out-Host   # 表示が戻り値に混ざらないようにする
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[NG] サインアウトできませんでした。スタートメニューからサインアウトしてください。' -ForegroundColor Red
+        return $false
+    }
+    return $true
 }
 
 # reg.exe を実行して、成功したら $true を返す

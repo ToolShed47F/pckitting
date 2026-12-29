@@ -11,10 +11,10 @@
     同じ名前のプリンター・ポート・ドライバーが既にあれば、作らずにそのまま使う。
 
 .EXAMPLE
-    .\104-Add-Printers.ps1
+    .\105-Add-Printers.ps1
 
 .EXAMPLE
-    .\104-Add-Printers.ps1 -CsvPath .\Printers_営業部.csv
+    .\105-Add-Printers.ps1 -CsvPath .\Printers_営業部.csv
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

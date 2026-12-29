@@ -8,7 +8,7 @@
     ドメインに参加しているPCなら、ドメイン管理者の資格情報も聞く。
 
 .EXAMPLE
-    .\100-Rename-KittingComputer.ps1
+    .\102-Rename-KittingComputer.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
