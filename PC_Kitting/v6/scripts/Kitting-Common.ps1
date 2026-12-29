@@ -6,7 +6,7 @@
     使う側のスクリプトは、先頭で次の1行を書いて読み込む。
         . (Join-Path $PSScriptRoot 'Kitting-Common.ps1')
 
-    各スクリプトの終了コードは、次の4つにそろえる(Run-Kitting.ps1 がこれを見て結果を表示する)。
+    各スクリプトの終了コードは、次の5つにそろえる(Run-Kitting.ps1 がこれを見て結果を表示する)。
         0    … 成功(すでに設定済みで、変更が要らなかったときも含む)
         1    … 失敗
         2    … とばした(担当者が中止した、このPCには関係ない など)
@@ -30,6 +30,13 @@ function Test-KittingAdmin {
 function Test-KittingRenamePending {
     $new = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName' -ErrorAction SilentlyContinue).ComputerName
     return [bool]($new -and $new -ne $env:COMPUTERNAME)
+}
+
+# 更新が再起動を待っているか(更新の種類によって、印の付く場所が違うので両方見る)
+function Test-KittingUpdateRebootPending {
+    $root = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion'
+    return (Test-Path -LiteralPath "$root\WindowsUpdate\Auto Update\RebootRequired") -or
+           (Test-Path -LiteralPath "$root\Component Based Servicing\RebootPending")
 }
 
 # Y か N が入力されるまで聞く(全角でもよい)

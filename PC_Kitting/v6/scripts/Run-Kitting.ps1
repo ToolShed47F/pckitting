@@ -390,7 +390,7 @@ foreach ($n in $steps) {
         $rest = @($steps | Select-Object -Skip ([array]::IndexOf($steps, $n) + 1) | Where-Object { -not $offSet.ContainsKey($_) })
         if ($rest.Count -gt 0) {
             Write-Host "`n--- このまま続けるか、ここで区切るか ---" -ForegroundColor Cyan
-            if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') {
+            if (Test-KittingUpdateRebootPending) {
                 Write-Host '  Windows Update が、再起動を待っています。' -ForegroundColor Yellow
             }
             Write-Host "  1 : このまま続ける(次は $($rest[0]) $($desc[$rest[0]]))"
