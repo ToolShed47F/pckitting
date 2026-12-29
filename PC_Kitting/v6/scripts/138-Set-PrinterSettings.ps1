@@ -20,8 +20,8 @@ $PATTERNS = @('*DocuCentre*', '*Apeos*')
 # 一覧に残っていたら消してもらうもの
 $NAMES_UNNEEDED = @('*XPS Document Writer*', '*OneNote*')
 
-$TAB    = 7                          # 「プリンター構成」のタブの番号(先頭が 0)。違っていれば、ボタンのあるタブを探す
-$BUTTON = 'プリンターとの通信設定'   # 押すボタンの文字(先頭が同じなら、それとみなす)
+$TAB         = 7                          # 「プリンター構成」のタブの番号(先頭が 0)。違っていれば、ボタンのあるタブを探す
+$BUTTON_TEXT = 'プリンターとの通信設定'   # 押すボタンの文字(先頭が同じなら、それとみなす)
 
 # 開いた画面の中のボタンを探して押すための Windows の機能
 Add-Type -TypeDefinition @'
@@ -87,11 +87,11 @@ function Open-CommunicationDialog($Process) {
     [PrinterDialog]::Front($dialog)
     Start-Sleep -Milliseconds 700
 
-    $button = [PrinterDialog]::FindChild($dialog, $BUTTON)
+    $button = [PrinterDialog]::FindChild($dialog, $BUTTON_TEXT)
     for ($t = 0; $t -lt 15 -and $button -eq [IntPtr]::Zero; $t++) {   # タブの番号が違うドライバーなら、順に開いて探す
         [PrinterDialog]::SelectTab($dialog, $t)
         Start-Sleep -Milliseconds 200
-        $button = [PrinterDialog]::FindChild($dialog, $BUTTON)
+        $button = [PrinterDialog]::FindChild($dialog, $BUTTON_TEXT)
     }
     if ($button -eq [IntPtr]::Zero) { return $false }
     [PrinterDialog]::Click($button)
@@ -141,7 +141,7 @@ foreach ($t in $targets) {
     if (Open-CommunicationDialog $proc) {
         Write-Host '  開きました。画面を閉じると次へ進みます。'
     } elseif (-not $proc.HasExited) {
-        Write-Host "  通信設定の画面を開けませんでした。「プリンター構成」のタブから「$BUTTON」を押してください。" -ForegroundColor Yellow
+        Write-Host "  通信設定の画面を開けませんでした。「プリンター構成」のタブから「$BUTTON_TEXT」を押してください。" -ForegroundColor Yellow
     }
     while (-not $proc.HasExited) { Start-Sleep -Milliseconds 300 }
 }
