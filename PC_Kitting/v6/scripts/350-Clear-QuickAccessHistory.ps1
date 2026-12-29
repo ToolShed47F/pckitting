@@ -36,7 +36,7 @@ function Get-QuickAccessItems {
             Name   = $_.Name
             Path   = $_.Path
             Pinned = [bool]$_.ExtendedProperty('System.Home.IsPinned')
-            Folder = [bool]$_.IsFolder
+            Folder = $_.IsFolder -and -not (Test-Path -LiteralPath $_.Path -PathType Leaf)   # zip も IsFolder になるので、ファイルは除く
             Item   = $_
         }
     })
