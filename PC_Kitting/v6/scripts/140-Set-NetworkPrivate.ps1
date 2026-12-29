@@ -11,7 +11,7 @@
     それ以外(書いていない Wi-Fi、VPN、仮想ネットワーク)は変えない。
 
 .EXAMPLE
-    .\108-Set-NetworkPrivate.ps1
+    .\140-Set-NetworkPrivate.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。

@@ -10,10 +10,10 @@
     最初に、見つかったもの・見つからないものの一覧を出し、Y を押したときだけ消す。
 
 .EXAMPLE
-    .\112-Remove-Apps.ps1
+    .\136-Remove-Apps.ps1
 
 .EXAMPLE
-    .\112-Remove-Apps.ps1 -ListPath .\RemoveApps_営業部.txt
+    .\136-Remove-Apps.ps1 -ListPath .\RemoveApps_営業部.txt
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
