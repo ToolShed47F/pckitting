@@ -18,14 +18,11 @@
          (設定アプリの「印刷設定」は個人の設定が優先されるため。消すと PC 全体の既定が見える)
     $DRIVERS に載っていないドライバーは、両面だけ変えて、色は触らずに [NG] を出す。
     ドライバーのバージョンが表と違うときは注意を出したうえで、次の確認が合えば進める。
-    データの長さは、PCによって 32 バイト短いことがあり、そのときは色の場所も 32 だけ前にずれる(両方に対応)。
-    長さがどちらでもないとき、色の場所の値が 0(カラー)でも 1(白黒)でもないときは、
+    データの長さは、同じドライバーでもPCによって 32 バイト違うことがあり、そのときは色の場所も 32 ずれる(両方に対応)。
+    長さの差が 0 でも 32 でもないとき、色の場所の値が 0(カラー)でも 1(白黒)でもないときは、
     色の場所がずれている可能性があるので、色は触らずに [NG] を出す。
 
-    新しい機種を足すときは、そのドライバーで「標準の設定」を白黒にしたときとカラーにしたときの
-    HKLM:\SYSTEM\CurrentControlSet\Control\Print\Printers\<プリンター名> の「Default DevMode」を比べて、
-    違うバイトの場所(白黒=1 / カラー=0)と、データの長さ、ドライバーのバージョンを $DRIVERS に書き足す。
-    ドライバーを新しいバージョンにしたときも、同じように調べ直して $DRIVERS を直す。
+    新しい機種を足すときの調べ方は、README の 11 を参照。
 
 .EXAMPLE
     .\158-Set-PrintersMonochrome.ps1
@@ -46,8 +43,8 @@ $PATTERNS = @('*DocuCentre*', '*Apeos*')
 #   Enabled: $true なら白黒にする。$false にすると、そのドライバーのプリンターは対象から外す(何も表示しない)
 #   Driver : ドライバー名に入っていれば、このドライバーとみなす
 #   Version: 調べたときのドライバーのバージョン。違っても、データの長さと色の場所の値(白黒/カラー)が合えば進める
-#   Length : 設定データ(Default DevMode)の長さ。これか、これより 32 短いもの以外は、別物とみなして色を触らない
-#   Offset : 色が入っている場所(先頭を 0 番目として数える)。長さが 32 短いときは、ここも 32 前になる
+#   Length : 設定データ(Default DevMode)の長さ。調べたPCの値をそのまま書く。差が 0 か 32 でなければ、別物とみなして色を触らない
+#   Offset : 色が入っている場所(先頭を 0 番目として数える)。調べたPCの値をそのまま書く。長さが 32 違うPCでは、自動で 32 ずらす
 $DRIVERS = @(
     @{ Enabled = $false; Label = 'DocuCentre-VI C3371(FF K043a)'; Driver = '*DocuCentre-VI C3371*'; Version = '6.10.8.1'; Length = 1744; Offset = 1204 }
     @{ Enabled = $true;  Label = 'DocuCentre-VI C2271(FF K043a)'; Driver = '*DocuCentre-VI C2271*'; Version = '6.10.8.1'; Length = 1744; Offset = 1204 }
@@ -58,7 +55,7 @@ $DRIVERS = @(
 
 $MONO  = 1
 $COLOR = 0
-$SHORT = 32           # 短い形のときに、長さと色の場所が減る分
+$SHIFT = 32           # PCによって、長さと色の場所がずれる分
 $DUPLEX_OFFSET = 94   # 両面の欄(dmDuplex)の場所。Windows の決まりなので、どのドライバーでも同じ
 $SIMPLEX = 1          # 両面しない
 
@@ -142,8 +139,8 @@ function Find-DriverInfo([string]$DriverName) {
 # データの長さから、色が入っている場所を返す(長さが合わなければ $null)
 function Get-ColorOffset($DevMode, $Info) {
     if ($null -eq $DevMode -or $null -eq $Info) { return $null }
-    if ($DevMode.Length -eq $Info.Length) { return $Info.Offset }
-    if ($DevMode.Length -eq $Info.Length - $SHORT) { return $Info.Offset - $SHORT }
+    $diff = $DevMode.Length - $Info.Length
+    if ($diff -in 0, $SHIFT, (-$SHIFT)) { return $Info.Offset + $diff }
     return $null
 }
 
@@ -222,7 +219,7 @@ foreach ($t in $targets) {
         Write-Host "[NG] $($t.Name): ドライバー「$($t.DriverName)」は色の場所がまだわかっていないので、白黒にしません" -ForegroundColor Red
         $ng = $true
     } elseif ($null -eq $offset) {
-        Write-Host "[NG] $($t.Name): 設定データの長さが想定と違うので、白黒にしません(長さ $($dm.Length)、想定 $($info.Length) か $($info.Length - $SHORT))" -ForegroundColor Red
+        Write-Host "[NG] $($t.Name): 設定データの長さが想定と違うので、白黒にしません(長さ $($dm.Length)、想定 $($info.Length)、差は 0 か $SHIFT まで)" -ForegroundColor Red
         $ng = $true
     } elseif ($dm[$offset] -ne $MONO -and $dm[$offset] -ne $COLOR) {
         Write-Host "[NG] $($t.Name): 色の場所の値が $($dm[$offset]) で、0(カラー)でも 1(白黒)でもないので、白黒にしません" -ForegroundColor Red
