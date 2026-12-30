@@ -4,8 +4,7 @@
 
 .DESCRIPTION
     msiexec /i <msi> /qn /norestart で、日本語で入れる(4分ほどかかる)。/qn で流した時点で、使用許諾に同意した扱いになる。
-    入れたあと、ESET が自分でアクティベーションの画面を出すので、製品認証キーはそこで担当者が入れる。
-    キーを入れるのを待たずに次の手順へ進む(画面は開いたまま残る)。
+    入れるだけで、アクティベーションはしない(製品認証キーは、あとで担当者が ESET の画面から入れる)。
     もう入っていれば何もしない。msiexec の詳しいログは log フォルダーに残す。
 
 .NOTES
@@ -79,6 +78,5 @@ if ($rc -notin 0, 3010, 1641 -or $after.Count -eq 0) {
 }
 Write-Host '[OK] ESET を入れました' -ForegroundColor Green
 Show-InstalledApp $after
-Write-Host 'アクティベーションの画面が出たら、製品認証キーを入れてください(あとでもかまいません)。' -ForegroundColor Yellow
 if ($rc -ne 0) { exit $EXIT_RESTART }
 exit $EXIT_OK
