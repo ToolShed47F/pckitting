@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>提案書テンプレート</title>
 <style id="docstyle">
-:root{--navy:#0f2142;--navy2:#2d4a7c;--tint:#eff3f9;--line:#cdd6e4;--ink:#1c2636;--sub:#566276;--hot:#d8431a;--hot2:#ff7a4d;--warn:#a4481c;--warnbg:#fcf2ea}
+:root{--navy:#0f2142;--navy2:#2d4a7c;--tint:#eff3f9;--line:#cdd6e4;--ink:#1c2636;--sub:#566276;--hot:#c93a14;--hot2:#ff7a4d;--warn:#a4481c;--warnbg:#fcf2ea;--head:var(--navy);--link:var(--navy2);--bg:#fff;--focus:#7fa0d6}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.9 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .doc{container-type:inline-size;background:#fff;overflow-wrap:anywhere;word-break:auto-phrase}
@@ -83,14 +83,28 @@ body{margin:0;background:#fff;color:var(--ink);font:17px/1.9 "BIZ UDPGothic","Hi
 .doc pre{background:var(--navy);color:#fff;padding:16px 18px;border-radius:6px;overflow-x:auto;margin:0 0 18px;line-height:1.6}
 .doc pre code{background:none;padding:0;color:inherit}
 .doc figure{margin:0 0 28px}
-.doc img{max-width:100%;display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line);cursor:zoom-in}
-.doc img:focus-visible{outline:3px solid #7fa0d6;outline-offset:2px}
-.doc figcaption{font-size:14px;color:var(--sub);margin-top:8px}
-.dark figcaption{color:#b9c7de}.ask figcaption{color:#fff}
+.doc .pic{display:block;position:relative;width:fit-content;max-width:100%}
+.mark{position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+.noimg~.mark,.noimg~.mk{display:none}
+dialog.big div{position:relative}
+dialog.big .mark{left:0;top:0;width:100%;height:100%}
+.doc img{cursor:zoom-in}
+.doc .inpic{display:block;margin:8px 0}
+.doc .cap{display:block;font-size:14px;color:var(--sub);margin-top:4px}
+.ext{font:inherit;font-size:14px;line-height:1.5;padding:10px 16px;border:1px dashed var(--link);border-radius:6px;background:var(--tint);color:var(--link);text-align:left;overflow-wrap:anywhere}
+button.ext{cursor:pointer}
+.ext span{display:block;font-size:13px;color:var(--sub)}
+.doc img:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 dialog.big{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none;overflow:visible;cursor:zoom-out}
 dialog.big::backdrop{background:rgba(12,20,36,.88)}
 dialog.big img{display:block;background:#fff;border-radius:4px}
 dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15px;line-height:1.5}
+.doc figcaption{font-size:14px;color:var(--sub);margin-top:4px}
+.noimg{display:block;padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.doc img{border:0;box-shadow:0 0 0 1px var(--line)}
+.mark{left:0;top:0;width:100%;height:100%}
+.doc figcaption{font-size:14px;color:var(--sub);margin-top:8px}
+.dark :is(figcaption,.cap){color:#b9c7de}.ask :is(figcaption,.cap){color:#fff}
 .doc a{color:var(--navy2)}
 .dark>.in a,.ask>.in a{color:inherit}
 .toc{padding:28px 32px;background:var(--tint);border-radius:6px}
@@ -99,10 +113,12 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 .toc li.sub{padding-left:1.5em}
 .toc a{display:block;padding:3px 0;color:var(--ink);text-decoration:none}
 .toc a:hover{color:var(--hot);text-decoration:underline}
-.copy{font:inherit;font-size:12px;line-height:1.4;min-width:5.6em;margin-left:6px;padding:3px 8px;border:1px solid var(--navy2);border-radius:4px;background:#fff;color:var(--navy);cursor:pointer;vertical-align:middle}
+.copy{font:inherit;font-size:12px;line-height:1.4;min-width:5.6em;margin-left:6px;padding:3px 8px;border:1px solid var(--link);border-radius:4px;background:var(--bg);color:var(--head);cursor:pointer;vertical-align:middle}
 .copy:hover{background:var(--tint)}
-.copy:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
-.code{position:relative}.code .copy{position:absolute;top:10px;right:10px;margin:0}.doc .code pre{padding-right:104px}
+.copy:focus-visible,.ext:focus-visible,.doc a:focus-visible,#side a:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.code{position:relative}
+.code .copy{position:absolute;top:10px;right:10px;margin:0}
+.doc .code pre{padding-right:104px}
 @container(min-width:1120px){.cover{padding-left:calc(50cqi - 480px)}.cover .ttl{max-width:52cqi}}
 @container(max-width:700px){
 .doc .in{padding:0 20px}
@@ -137,45 +153,188 @@ body{font-size:11pt}
 .doc pre{white-space:pre-wrap}.doc .code pre{padding-right:16px}
 }
 </style>
-<style>
-body{background:#dfe5ee}
-.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
-.bar button{font:inherit;font-size:14px;line-height:1.4;padding:8px 14px;border:1px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
-.bar button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--navy);font-weight:700}
-.bar button[aria-pressed=true]:hover{color:var(--navy)}
-.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy)}
+<style id="appstyle">
+:root{--page:#dfe5ee;--field:#f8fafc}
+:root{--page:#dfe5ee;--field:#f8fafc}
+body{background:var(--page);display:flex;flex-direction:column;height:100vh}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 6px;padding:4px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar button,.bar summary{font:inherit;font-size:13px;line-height:1.4;padding:5px 11px;border:1px solid var(--head);border-radius:6px;background:var(--bg);color:var(--head);cursor:pointer;white-space:nowrap}
+.bar button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--head);font-weight:700}
+.bar button[aria-pressed=true]:hover{color:#fff}
 .bar button.main{background:var(--navy);color:#fff}
-.bar button:hover{background:var(--navy2);color:#fff}
-.bar button:focus-visible,.bar select:focus-visible,#src:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
-.bar span{align-self:center;font-size:14px;color:var(--sub)}
-.work{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;height:calc(100vh - 59px)}
-#src{width:100%;height:100%;border:0;border-right:1px solid var(--line);padding:20px;resize:none;font:14px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:#f8fafc}
-.view{overflow:auto}
-.noimg{padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.bar button:hover,.bar summary:hover{background:var(--navy2);color:#fff}
+.bar button:focus-visible,.bar summary:focus-visible,.pop button:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+#src:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#help button:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
+.bar span{align-self:center;font-size:13px;color:var(--sub)}
+.bar #warn{color:var(--warn);font-weight:700}
+#menu{position:relative}
+#menu summary{list-style:none}
+#menu summary::-webkit-details-marker{display:none}
+#menu summary::after{content:" ▾"}
+#menu div{position:absolute;left:0;top:calc(100% + 4px);display:flex;flex-direction:column;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(27,47,82,.22)}
+#menu div button{border-color:transparent;text-align:left;padding:8px 12px}
+.viewing .bar{position:fixed;top:auto;right:20px;bottom:20px;max-width:calc(100vw - 40px);padding:6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(27,47,82,.25)}
+.viewing .bar span:empty{display:none}
+#help{background:var(--bg)}
+.mk{position:absolute;left:8px;top:8px;font:inherit;font-size:13px;line-height:1.4;padding:4px 12px;border:1px solid var(--head);border-radius:6px;background:var(--bg);color:var(--head);cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(12,20,36,.35)}
+.mk:hover{background:var(--navy2);color:#fff}
+.mk:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+#paint button:focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
+#paint{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#1c2431;color:#fff;overflow:hidden}
+#paint[open]{display:flex;flex-direction:column}
+#ptools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#0f1520}
+#ptools button{font:inherit;font-size:13px;line-height:1.4;padding:6px 12px;border:1px solid #62708a;border-radius:6px;background:#263246;color:#fff;cursor:pointer;white-space:nowrap}
+#ptools button:hover{background:#36588f}
+#ptools button[aria-pressed=true]{background:#fff;color:#1b2f52;border-color:#fff;font-weight:700}
+#ptools button.main{background:#fff;color:#1b2f52;border-color:#fff;font-weight:700}
+#ptools button:disabled{opacity:.4;cursor:default}
+#ptools .grp{display:flex;gap:4px;margin-right:12px}
+#ptools .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#pmsg{flex:1 1 200px;font-size:13px;line-height:1.5;color:#d5deec}
+#pstage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+#pbox{position:relative}
+#pcv,#psv{position:absolute;left:0;top:0;width:100%;height:100%}
+#pcv{background:#fff}
+#psv{touch-action:none;cursor:crosshair;overflow:visible;user-select:none;font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+#psv.sel{cursor:default}
+#psv.sel [data-i],#psv [data-i].on{cursor:move}
+#psv [data-h]{cursor:pointer}
+#ptext{position:absolute;width:260px;font:700 16px/1.4 "BIZ UDPGothic","Yu Gothic UI",sans-serif;padding:4px 8px;border:2px solid #36588f;border-radius:4px;background:#fff;color:#222}
+#help{width:min(760px,94vw);max-height:88vh;padding:0;border:0;border-radius:10px;color:var(--ink);font-size:15px;line-height:1.7;overflow:auto}
+#help::backdrop{background:rgba(12,20,36,.6)}
+.pop{width:min(520px,92vw);max-height:80vh;padding:20px 24px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.7;overflow:auto}
+.pop::backdrop{background:rgba(12,20,36,.6)}
+.pop p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+.pop ul{list-style:none;margin:0 0 14px;padding:0}
+.pop li{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pop li p{flex:1;margin:0;font-size:14px}
+.pop .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pop button{font:inherit;font-size:14px;line-height:1.4;padding:7px 14px;border:1px solid var(--head);border-radius:6px;background:var(--bg);color:var(--head);cursor:pointer}
+.pop button.main{background:var(--navy);color:#fff}
+.pop button:hover{background:var(--navy2);color:#fff}
+#help .top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:var(--navy);color:#fff;font-size:18px;font-weight:700}
+#help .top button{font:inherit;font-size:13px;font-weight:400;padding:5px 14px;border:1px solid #fff;border-radius:6px;background:none;color:#fff;cursor:pointer}
+#help .in{padding:4px 24px 24px}
+#help h2{margin:22px 0 6px;font-size:16px;color:var(--head)}
+#help ol,#help p{margin:0 0 8px}
+#help ol{padding-left:1.5em}
+#help table{border-collapse:collapse;width:100%;font-size:14px}
+#help th,#help td{padding:6px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+#help th{width:42%;background:var(--tint);font-weight:400}
+#help code{font-family:Consolas,"BIZ UDGothic",Menlo,monospace}
+.work{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
+#src{width:100%;height:100%;border:0;border-right:1px solid var(--line);padding:20px;resize:none;font:14px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:var(--field)}
+.view{overflow:auto;padding:24px}
+.work.notext,.viewing .work{grid-template-columns:1fr}
+.work.notext #src,.viewing #src,.viewing .bar button:not(#edit):not(#how):not(#dark),.viewing #menu{display:none}
+#side{display:none}
+@media screen and (min-width:1100px){
+.viewing.hasside{--side:clamp(200px,calc(50vw - 454px),270px);--doc:min(860px,calc(100vw - 2*var(--side) - 48px))}
+.viewing.hasside .work{grid-template-columns:var(--side) 1fr}
+.viewing.hasside .doc{width:var(--doc);margin:0 0 0 calc(50vw - var(--side) - 24px - var(--doc)/2)}
+.viewing.hasside #side{display:block;overflow:auto;padding:16px 8px 80px;background:var(--bg);border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+.viewing.hasside .view .toc{display:none}
+}
+#side{scrollbar-width:thin;scrollbar-color:transparent transparent}
+#side:hover,#side:focus-within{scrollbar-color:var(--sub) transparent}
+#side b{display:block;padding:0 10px 6px;color:var(--head)}
+#side ul{list-style:none;margin:0;padding:0}
+#side a{display:flex;gap:.6em;padding:5px 10px;border-radius:5px;color:var(--head);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+#side .sub a{padding-left:20px;color:var(--ink);font-weight:400}
+#side a span{flex:none;min-width:1.4em;color:var(--link);font-weight:700;text-align:right}
+#side a:hover{background:var(--tint)}
+#side a.on{background:var(--navy);color:#fff}
+#side a.on span{color:#fff}
 .ed{border-radius:3px;cursor:text}
 .ed:hover{background:rgba(127,160,214,.28)}
-.ed:focus{outline:2px solid #7fa0d6;outline-offset:2px}
+.ed:focus{outline:2px solid var(--focus);outline-offset:2px}
 .ed:empty{display:inline-block;min-width:3em;min-height:1.2em}
-@media(max-width:800px){.work{display:block;height:auto}#src{height:45vh}}
-@media print{body{background:#fff}.bar,#src{display:none}.work{display:block;height:auto}.view{overflow:visible;padding:0}}
+@media(max-width:800px){body{display:block;height:auto}.work{display:block;height:auto}#src{height:45vh}.view{padding:12px 0}}
+@media print{body{background:var(--bg);display:block;height:auto}.bar,#src,.mk,.viewing.hasside #side{display:none}.viewing.hasside .view .toc{display:block}.work{display:block;height:auto}.view{overflow:visible;padding:0}}
+.bar select{font:inherit;font-size:13px;line-height:1.4;padding:4px 8px;border:1px solid var(--head);border-radius:6px;background:var(--bg);color:var(--head)}
+.bar select:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.view{padding:0}
+.viewing #part{display:none}
+@media(max-width:800px){.view{padding:0}}
 </style>
 </head>
 <body>
 <div class="bar">
-<button id="new">新しく作る</button>
-<button id="open">テキストを読み込む</button>
+<button id="edit" class="main">編集する</button>
+<button id="over">上書き保存</button>
+<button id="undo">元に戻す</button>
+<button id="redo">やり直す</button>
 <button id="img">画像を追加</button>
 <select id="part" aria-label="部品を入れる"><option value="">部品を入れる</option><option>数字</option><option>カード</option><option>比較</option><option>流れ</option><option>お願い</option><option>大きな一文</option></select>
 <button id="toc" aria-pressed="false">目次</button>
-<button id="undo">元に戻す</button>
+<button id="text" aria-pressed="true">テキスト欄</button>
+<details id="menu"><summary>ファイル</summary><div>
+<button id="new">新しく作る</button>
+<button id="open">テキストを読み込む</button>
+<button id="opendraft">書きかけを開く</button>
 <button id="savemd">テキストを保存</button>
 <button id="savework">編集用を保存</button>
+<button id="save">完成版HTMLを保存</button>
 <button id="print">印刷・PDF</button>
-<button id="save" class="main">完成版HTMLを保存</button>
+</div></details>
+<button id="how">使い方</button>
 <span id="msg" role="status"></span>
+<span id="warn" role="alert"></span>
 </div>
+<dialog id="help" aria-label="使い方">
+<div class="top">使い方<button id="helpx">閉じる</button></div>
+<div class="in">
+<h2>文字を直す</h2>
+<ol><li>「編集する」を押す（「編集を終える」が出ていれば、もう編集できる状態）</li><li>直したい文字をクリックして打ち替える</li><li>「上書き保存」か Ctrl + S を押す（最初の1回だけファイルを選ぶ）</li><li>「編集を終える」を押すと、見るだけの画面に戻る</li></ol>
+<p>【 】と数字の <code>00</code> を、自分の内容に置き換えて使います。</p>
+<h2>部品を入れる</h2>
+<ol><li>左のテキスト欄で、入れたい行をクリックする</li><li>「部品を入れる」から選ぶと、書き方の見本が入る</li><li>見本の文字を直す。項目は <code>|</code> で区切る</li></ol>
+<h2>画像を入れる</h2>
+<ol><li>左のテキスト欄で、画像を入れたい行をクリックする</li><li>「画像を追加」を押して画像を選ぶ</li><li><code>![ ]</code> のカッコの中に説明を書くと、画像の下に表示される</li></ol>
+<p>画像の左上の「描き込む」で、枠・矢印・文字・ぼかしを入れられます。</p>
+<h2>左のテキスト欄の書き方</h2>
+<table>
+<tr><th><code># 文字</code></th><td>表紙のタイトル</td></tr>
+<tr><th><code>## 文字</code></th><td>見出し</td></tr>
+<tr><th><code>### 文字</code></th><td>小見出し</td></tr>
+<tr><th><code>&gt; 文字</code></th><td>大きな一文（<code>**文字**</code> は朱色）</td></tr>
+<tr><th><code>&gt; 確認: 文字</code></th><td>オレンジの枠</td></tr>
+<tr><th><code>&gt; ポイント: 文字</code></th><td>水色の枠</td></tr>
+<tr><th><code>- 文字</code></th><td>箇条書き</td></tr>
+<tr><th><code>- [ ] 文字</code></th><td>チェックボックス</td></tr>
+<tr><th><code>**文字**</code></th><td>太字</td></tr>
+<tr><th><code>| 項目 | 内容 |</code></th><td>表（文字としての | は <code>\|</code> と書く）</td></tr>
+</table>
+<h2>保存の種類</h2>
+<table>
+<tr><th>上書き保存</th><td>同じファイルに保存する（Chrome / Edge）</td></tr>
+<tr><th>編集用を保存</th><td>続きを編集できる新しいファイルを作る</td></tr>
+<tr><th>完成版HTMLを保存</th><td>見るだけのファイルを作る</td></tr>
+<tr><th>テキストを保存</th><td>文章だけを保存する</td></tr>
+</table>
+<p>上書き保存のほかは「ファイル」の中にあります。</p>
+<h2>印刷する・PDFにする</h2>
+<p>「ファイル」の「印刷・PDF」か Ctrl + P を押します（Macは ⌘ + P）。PDFにするときは、送信先で「PDFに保存」を選びます。</p>
+</div>
+</dialog>
+<dialog id="ask" class="pop" aria-labelledby="asktext"><p id="asktext"></p><div class="row" id="askbtns"></div></dialog>
+<dialog id="drafts" class="pop" aria-label="書きかけ"><p id="draftnote"></p><ul id="draftlist"></ul><div class="row"><button id="draftsx">閉じる</button></div></dialog>
+<dialog id="paint" aria-label="画像に描き込む">
+<div id="ptools">
+<div class="grp" id="ptool"><button data-t="sel">選ぶ</button><button data-t="box">枠</button><button data-t="arrow">矢印</button><button data-t="text">文字</button><button data-t="blur">ぼかし</button></div>
+<div class="grp" id="pcol"><button data-c="#f03c00"><span class="dot" style="background:#f03c00"></span>赤</button><button data-c="#1463d8"><span class="dot" style="background:#1463d8"></span>青</button><button data-c="#ffc400"><span class="dot" style="background:#ffc400"></span>黄</button></div>
+<div class="grp" id="psize"><button data-s="1">細い</button><button data-s="2">ふつう</button><button data-s="3">太い</button></div>
+<div class="grp"><button id="padd">真ん中に入れる</button><button id="pnext">次を選ぶ</button></div>
+<div class="grp"><button id="pundo">元に戻す</button><button id="pdel">選んだものを消す</button><button id="pclear">全部消す</button></div>
+<span id="pmsg" role="status"></span>
+<button id="pcancel">やめる</button><button id="pdone" class="main">完了</button>
+</div>
+<div id="pstage"><div id="pbox"><canvas id="pcv"></canvas><svg id="psv"></svg></div></div>
+</dialog>
 <div class="work">
-<textarea id="src" spellcheck="false" aria-label="提案書のテキスト"></textarea>
+<textarea id="src" spellcheck="false" aria-label="テキスト"></textarea>
+<nav id="side" aria-label="目次"></nav>
 <div class="view"><article class="doc" id="out"></article></div>
 </div>
 <input type="file" id="fmd" accept=".md,.txt,text/plain" hidden>
@@ -248,26 +407,56 @@ body{background:#dfe5ee}
 </script>
 
 <script>
-const $=id=>document.getElementById(id),src=$('src'),out=$('out'),images={};
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const safe=u=>/^[\s\x00-\x1f]*(javascript|vbscript|data):/i.test(u)?'#':u;
-const COPY='<button type="button" class="copy">コピー</button>';
+const $=id=>document.getElementById(id),src=$('src'),out=$('out');
+// 提案書だけの設定。ほかの部品は common の中
+const APP={id:'teian',name:'提案書',steps:false,startsBlock:l=>/^\s*:::/.test(l),readBlock:readPart,blockHtml:partHtml};
+
+// 3つのテンプレートで使う、文字の部品
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 文中のURLの終わりを決める。対になっていない ) と文末の記号は含めない
 function urlEnd(m){
   m=m.replace(/&(quot|lt|gt);.*$/,'');
-  let n=0;for(let i=0;i<m.length;i++){if(m[i]==='(')n++;else if(m[i]===')'&&--n<0){m=m.slice(0,i);break;}}
+  let open=0;for(let i=0;i<m.length;i++){if(m[i]==='(')open++;else if(m[i]===')'&&--open<0){m=m.slice(0,i);break;}}
   return m.replace(/[.,:!?]+$/,'');
 }
-function inline(s){
-  const keep=[],K=x=>'\u0000'+(keep.push(x)-1)+'\u0000',bold=x=>x.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-  s=esc(s.replace(/\u0000/g,'')).replace(/`([^`]+)`/g,(_,c)=>K('<code>'+c+'</code>'+COPY))
-    .replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g,(_,t,u)=>K('<a href="'+safe(u)+'">'+bold(t)+'</a>'))
-    .replace(/https?:\/\/[\w\-.~:\/?#\[\]@!$&'()+,;=%]+/g,m=>{const u=urlEnd(m);return K('<a class="url" href="'+u+'">'+u+'</a>'+COPY)+m.slice(u.length);});
-  s=bold(s);
-  while(s.includes('\u0000'))s=s.replace(/\u0000(\d+)\u0000/g,(_,i)=>keep[i]);
-  return s;
+// UTF-8 / UTF-16 / Shift_JIS のテキストを読む
+async function readText(f){
+  const d=new Uint8Array(await f.arrayBuffer()),as=(c,o)=>new TextDecoder(c,o).decode(d);
+  if(d[0]===0xff&&d[1]===0xfe)return as('utf-16le');
+  if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
+  try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
 }
-// コピーボタン（完成版にも同じものを入れる）
+// ───── 起動時に、保存したファイルの中身を取り出す ─────
+// 画像は名前ごとの <script class="image"> に base64 のまま入っている。画面に出すときに1枚ずつ変換する
+const SAMPLE=$('sample').textContent;
+const state=$('state')?JSON.parse($('state').textContent):null; // 保存した手順書なら {id,doc,text,marks}
+const fileImages=new Map();
+document.querySelectorAll('script.image').forEach(s=>{fileImages.set(s.dataset.name,{type:s.dataset.type,base64:s.textContent});s.remove();});
+$('state')?.remove();
+const shell=document.documentElement.cloneNode(true); // 保存するファイルのもと。使っている間に画面へ増えたものは入らない
+shell.removeAttribute('data-theme');
+
+// ───── 小さな道具 ─────
+const unesc=s=>s.replace(/&(amp|lt|gt|quot);/g,(_,n)=>({amp:'&',lt:'<',gt:'>',quot:'"'}[n]));
+const safe=u=>/^[\s\x00-\x1f]*(javascript|vbscript|data):/i.test(u)?'#':u;
+const say=t=>{$('msg').textContent=t;};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const bare=o=>Object.assign(Object.create(null),o); // 画像の名前をキーにする入れ物（constructor などの名前でも困らない）
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// 画面の中で選んでもらう。選んだボタンの値を返す（閉じたら null）
+function ask(text,choices){
+  return new Promise(ok=>{
+    const d=$('ask');let picked=null;
+    $('asktext').textContent=text;
+    $('askbtns').replaceChildren(...choices.map(([label,value,main])=>{const b=document.createElement('button');b.textContent=label;if(main)b.className='main';b.onclick=()=>{picked=value;d.close();};return b;}));
+    d.onclose=()=>ok(picked);d.showModal();
+  });
+}
+// ファイルを選ぶ画面は、クリックの直後でないと開けない。時間がたっていたら、もう一度押してもらう
+async function needClick(text,label){return !navigator.userActivation||navigator.userActivation.isActive||await ask(text,[['やめる',null],[label,true,true]])===true;}
+
+// ───── 完成版にも同じものを入れる部品（ほかの関数を使わない） ─────
+const COPY='<button type="button" class="copy">コピー</button>';
 function copyClick(e){
   const b=e.target.closest&&e.target.closest('.copy');if(!b)return;
   e.preventDefault();
@@ -277,12 +466,12 @@ function copyClick(e){
   if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>done(true),old);else old();
 }
 document.addEventListener('click',copyClick);
-// 画像をクリックで拡大（完成版にも同じものを入れる）
+// 画像をクリックか Enter・スペースで拡大
 function zoomImage(e){
-  if(e.type==='keydown'&&e.key!=='Enter')return;
-  const i=e.target;if(!i.matches||!i.matches('.doc figure img')||!i.naturalWidth)return;
+  if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+  const i=e.target;if(!i.matches||!i.matches('.doc .pic img')||!i.naturalWidth)return;
   e.preventDefault();
-  const d=document.createElement('dialog'),b=new Image();d.className='big';b.src=i.src;b.alt=i.alt;d.append(b);
+  const d=document.createElement('dialog'),b=new Image(),w=document.createElement('div'),k=i.parentNode.querySelector('.mark');d.className='big';d.setAttribute('aria-label',(i.alt||'画像')+'（Escで閉じる）');b.src=i.src;b.alt=i.alt;w.append(b);if(k)w.append(k.cloneNode(true));d.append(w);
   if(i.alt){const p=document.createElement('p');p.textContent=i.alt;d.append(p);}
   const fit=()=>{const s=Math.min(innerWidth*.96/i.naturalWidth,(innerHeight*.96-(i.alt?34:0))/i.naturalHeight,2);b.style.width=i.naturalWidth*s+'px';d.style.width=b.style.width;};
   fit();addEventListener('resize',fit);
@@ -290,214 +479,974 @@ function zoomImage(e){
   document.body.append(d);d.showModal();
 }
 document.addEventListener('click',zoomImage);document.addEventListener('keydown',zoomImage);
-// 画像: 名前だけなら images フォルダ、/ があればこのHTMLから見た場所
-let embed={};
-const isWeb=u=>/^(https?:)?\/\//i.test(u);
-function imgPath(u){u=u.trim().replace(/\\/g,'/').replace(/^\.\//,'');if(/%[0-9a-f]{2}/i.test(u))try{u=decodeURIComponent(u)}catch(e){}return u.includes('/')?u:'images/'+u;}
-function imgSrc(u){if(images[u]||embed[u])return images[u]||embed[u];if(isWeb(u)||safe(u)==='#')return esc(safe(u));return esc(imgPath(u).split('/').map(encodeURIComponent).join('/'));}
-const imgLine=l=>l.match(/^\s*!\[([^\]]*)\]\((.+)\)\s*$/)||l.match(/^\s*!\[([^\]]*)\]\(([^)]+)\)/);
-// 表紙の図形: 右へ行くほど高くなる階段
-const ART=(()=>{const c=['#1d3560','#27457a','#345a99','#d8431a'];let s='';for(let x=0;x<4;x++){const y=400-x*100;s+='<path fill="'+c[x]+'" d="M'+x*100+' '+(y+100)+'A100 100 0 0 1 '+(x+1)*100+' '+y+'V500H'+x*100+'Z"/>';if(x)s+='<path fill="#fff" fill-opacity=".09" d="M'+x*100+' 500A100 100 0 0 1 '+(x+1)*100+' 400V500Z"/>';}return '<svg viewBox="0 0 400 500" aria-hidden="true">'+s+'</svg>';})();
-function render(text,edit){
-  // S: 右側で直せる文字。元テキストの行(l)・位置(c)・長さ(n)を持たせる
-  const S=(l,c,s,o='')=>{let b=o.includes('r')?esc(s):edit?inline(s).replace(/class="copy"/g,'class="copy" contenteditable="false"'):inline(s);if(o.includes('v'))b=b.replace(/^([+\-−±約]?)([\d.,]+)/,'$1<span class="big">$2</span>');return edit?'<span class="ed" contenteditable="true" spellcheck="false" data-l="'+l+'" data-c="'+c+'" data-n="'+s.length+'" data-o="'+o+'">'+b+'</span>':b;};
-  const R=(l,s,o)=>S(l,L[l].length-s.length,s,o);
-  let L=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n'),i=0,meta=[],title='',lead=[],h='',n=0,step=false,useToc=false;
-  while(i<L.length&&!L[i].trim())i++;
-  if((L[i]||'').trim()==='---'){
-    const end=L.findIndex((x,k)=>k>i&&x.trim()==='---');
-    if(end>0){for(let k=i+1;k<end;k++){const m=L[k].match(/^(\s*)([^:：]+)[:：]\s*(.*)$/);if(m&&m[2].trim()==='目次')useToc=!/^(なし|無し|off|no)?$/i.test(m[3].trim());else if(m)meta.push([S(k,m[1].length,m[2].trim(),'rmk'),R(k,m[3])]);}i=end+1;}
-  }
-  // 見出し(##)ごとに1つの帯にする。数字があれば紺、お願いがあれば朱色
-  let at0=0;
-  const sec=()=>{const b=h.slice(at0);if(b)h=h.slice(0,at0)+'<section class="sec'+(b.includes('class="asks"')?' ask':b.includes('class="nums"')?' dark':'')+'"><div class="in">'+b+'</div></section>';at0=h.length;};
-  const special=/^\s*(:::|#{1,6}\s|(?:-{3,}|\*{3,}|_{3,})\s*$|[-*]\s|\d+[.)]\s|>|\||```|!\[)/;
-  const cells=r=>{let c=r.match(/^\s*\|?/)[0].length;return r.slice(c).replace(/\|?\s*$/,'').split('|').map(s=>{const v=s.trim(),o={t:v,c:c+(v?s.length-s.trimStart().length:Math.min(1,s.length))};c+=s.length+1;return o;});};
-  let titleAt=-1;const toc=[],H=(lv,s,no)=>{toc.push('<li'+(lv?' class="sub"':'')+'><a href="#s'+(toc.length+1)+'">'+(no?'<span>'+no+'</span>':'')+'<div>'+inline(s).replace(/<button.*?<\/button>/g,'').replace(/<[^>]+>/g,'')+'</div></a></li>');return ' id="s'+toc.length+'"';};
-  // 箇条書き。2文字以上の字下げで1段下げる
-  const HR=/^\s*(-{3,}|\*{3,}|_{3,})\s*$/;
-  const item=l=>{const m=l!==undefined&&l.match(/^(\s*)(?:([-*])|(\d+)[.)])\s+(.*)$/);if(!m)return null;const k=m[2]&&m[4].match(/^\[([ xX])\]\s*(.*)$/);return {d:m[1].replace(/\t/g,'    ').length,t:k?'c':m[2]?'u':'o',no:m[3],x:k&&k[1]!==' ',s:k?k[2]:m[4]};};
-  const list=()=>{
-    const a=item(L[i]);let o=a.t==='c'?'<ul class="check">':a.t==='u'?'<ul>':'<ol start="'+a.no+'">',w;
-    while((w=item(L[i]))&&w.t===a.t&&w.d>=a.d&&w.d<a.d+2){
-      o+='<li>'+(w.t==='c'?'<label><input type="checkbox"'+(w.x?' checked':'')+(edit?' data-x="'+i+'"':'')+'><span>'+R(i,w.s)+'</span></label>':R(i,w.s));i++;
-      while((w=item(L[i]))&&w.d>=a.d+2)o+=list();
-      o+='</li>';
-    }
-    return o+(a.t==='o'?'</ol>':'</ul>');
+// 左の目次の色付けとクリック
+function sideNav(side,view,out){
+  let marking=0,clicked='';
+  const mark=()=>{
+    if(!side.offsetWidth)return;
+    const top=view.getBoundingClientRect().top+60,hs=[...out.querySelectorAll('h2[id],h3[id]')];let on=hs[0];
+    if(view.scrollTop+view.clientHeight>=view.scrollHeight-2&&view.scrollTop>0)on=hs[hs.length-1];else for(const h of hs){if(h.getBoundingClientRect().top<=top)on=h;else break;}
+    if(clicked){const c=document.getElementById(clicked);if(c)on=c;}
+    const a=on&&side.querySelector('a[href="#'+on.id+'"]'),was=side.querySelector('a.on');if(!a||a===was)return;
+    if(was){was.classList.remove('on');was.removeAttribute('aria-current');}a.classList.add('on');a.setAttribute('aria-current','true');
+    const r=a.getBoundingClientRect(),s=side.getBoundingClientRect();if(r.top<s.top+40||r.bottom>s.bottom-60)side.scrollTop+=r.top-s.top-s.height/2;
   };
-  while(i<L.length){
-    let l=L[i],m;
-    if(!l.trim()){i++;continue;}
-    if(HR.test(l)){if(h)h+='<hr>';i++;continue;}
-    if(m=l.match(/^#{4,6}\s+(.+)/)){h+='<h4>'+R(i,m[1],'m')+'</h4>';i++;continue;}
-    if(/^\s*```/.test(l)){const b=[];i++;while(i<L.length&&!/^\s*```/.test(L[i])){b.push(S(i,0,L[i],'r'));i++;}i++;h+='<div class="code"><pre><code>'+b.join('\n')+'</code></pre>'+COPY+'</div>';continue;}
-    if(m=l.match(/^#\s+(.+)/)){if(!title){title=m[1];titleAt=i;}else{sec();h+='<h2'+H(0,m[1])+'>'+R(i,m[1],'m')+'</h2>';}i++;continue;}
-    if(m=l.match(/^##\s+(.+)/)){sec();h+='<h2'+H(0,m[1])+'>'+R(i,m[1],'m')+'</h2>';i++;continue;}
-    if(m=l.match(/^###\s+(.+)/)){h+='<h3'+H(1,m[1])+'>'+R(i,m[1],'m')+'</h3>';i++;continue;}
-    if(m=l.match(/^\s*:::\s*(\S*)/)){ // ::: で挟んだ部品
-      const kind=m[1],rows=[];i++;
-      while(i<L.length&&!/^\s*:::\s*$/.test(L[i])&&!/^##?\s/.test(L[i])){if(L[i].trim())rows.push(cells(L[i]).map((c,k)=>S(i,c.c,c.t,kind==='数字'&&!k?'pv':'p')));i++;}
-      if(/^\s*:::/.test(L[i]||''))i++;
-      const box=(cls,ks)=>'<div class="'+cls+'">'+rows.map(r=>'<div>'+ks.map((k,x)=>r[x]?'<div class="'+k+'">'+r[x]+'</div>':'').join('')+'</div>').join('')+'</div>';
-      if(!rows.length)continue;
-      if(kind==='数字')h+=box('nums',['v','k','d']);
-      else if(kind==='流れ')h+=box('flow',['w','k','d']);
-      else if(kind==='お願い')h+=box('asks',['k','d']);
-      else if(kind==='比較')h+='<div class="tbl"><table class="cmp"><thead><tr>'+rows[0].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-      else h+=box('cards',['k','d']);
-      continue;
-    }
-    if(/^\s*>/.test(l)){
-      const b=[],at=i;while(i<L.length&&/^\s*>/.test(L[i]))b.push(L[i++].replace(/^\s*>\s?/,''));
-      const t=b[0].match(/^(注意|警告|重要|ポイント|補足|メモ)[:：]\s*(.*)$/);if(t)b[0]=t[2];
-      if(!t){h+='<div class="say">'+b.map((x,k)=>R(at+k,x)).join('<br>')+'</div>';continue;}
-      h+='<div class="note'+(t&&/注意|警告|重要/.test(t[1])?' warn':'')+'">'+(t?'<b class="tag">'+t[1]+'</b>':'')+b.map((x,k)=>R(at+k,x)).join('<br>')+'</div>';continue;
-    }
-    if(/^\s*\|/.test(l)){
-      const r=[],at=i;while(i<L.length&&/^\s*\|/.test(L[i]))r.push(cells(L[i++]));
-      const head=r[1]&&r[1].every(c=>/^:?-+:?$/.test(c.t));
-      h+='<div class="tbl"><table>'+(head?'<thead><tr>'+r[0].map(c=>'<th>'+S(at,c.c,c.t,'p')+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+r.slice(head?2:0).map((x,k)=>'<tr>'+x.map(c=>'<td>'+S(at+k+(head?2:0),c.c,c.t,'p')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';continue;
-    }
-    if(m=imgLine(l)){h+='<figure><img tabindex="0" src="'+imgSrc(m[2])+'" alt="'+esc(m[1])+'">'+(m[1]?'<figcaption>'+S(i,l.indexOf('[')+1,m[1],'rb')+'</figcaption>':'')+'</figure>';i++;continue;}
-    if(item(l)){h+=list();continue;}
-    const at=i,p=[L[i++]];while(i<L.length&&L[i].trim()&&!special.test(L[i]))p.push(L[i++]);
-    const t=p.map((x,k)=>R(at+k,x)).join('<br>');
-    if(!h)lead.push(t);else h+='<p>'+t+'</p>';
+  view.addEventListener('scroll',()=>{if(!marking)marking=requestAnimationFrame(()=>{marking=0;mark();clicked='';});});
+  side.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();clicked=a.getAttribute('href').slice(1);const y=view.scrollTop;document.getElementById(clicked).scrollIntoView();mark();if(view.scrollTop===y)clicked='';});
+  addEventListener('resize',mark);mark();
+  return mark;
+}
+
+// ───── 画像 ─────
+// images は 名前 → {blob} または {type,base64}（まだ変換していないもの）。中身を変えるときは Map ごと作り直す（「元に戻す」が前の Map を持つ）
+let images=new Map(fileImages);
+let marks=bare(state?state.marks:null); // 画像への描き込み。名前 → {w,h,a:[枠・矢印・文字]}（w,h は描いたときの画像の大きさ）
+const allowedOutside=new Set(); // 読み込んでよいと押された、外の画像
+const setImage=(name,image)=>{images=new Map(images).set(name,image);};
+function decode64(s){return Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+function imageBlob(m){if(!m.blob){m.blob=new Blob([decode64(m.base64)],{type:m.type});m.base64='';}return m.blob;}
+const imageUrl=m=>m.url||(m.url=URL.createObjectURL(imageBlob(m)));
+const readAsDataUrl=f=>new Promise((ok,ng)=>{const x=new FileReader();x.onload=()=>ok(x.result);x.onerror=()=>ng(x.error);x.readAsDataURL(f);});
+async function imageBase64(m){if(m.base64)return m.base64;const d=await readAsDataUrl(m.blob);return d.slice(d.indexOf(',')+1);}
+const imageType=m=>(m.blob?m.blob.type:m.type)||'application/octet-stream';
+// 名前だけなら images フォルダ、/ があればこのHTMLから見た場所
+function imgPath(u){u=u.trim().replace(/\\/g,'/').replace(/^\.\//,'');if(/%[0-9a-f]{2}/i.test(u))try{u=decodeURIComponent(u)}catch(e){}return u.includes('/')?u:'images/'+u;}
+const isOutside=u=>/^\s*https?:/i.test(u)||/^[\/\\]{2}/.test(imgPath(u)); // インターネットか、ほかのサーバー（\\サーバー名）
+// 画面に出すときの場所。まだ変換していない画像は空にして、あとから入れる（showWaiting）
+function screenSrc(ref){
+  const m=images.get(ref);if(m)return m.base64?'':imageUrl(m);
+  if(safe(ref)==='#')return '#';
+  return esc(isOutside(ref)?(/^\s*https?:/i.test(ref)?ref.trim():imgPath(ref)):imgPath(ref).split('/').map(encodeURIComponent).join('/'));
+}
+// 画像を軽くする。長い辺を1920までにして、元より小さくなる形式で持つ（動く画像やSVGはそのまま）
+async function light(f){
+  let best=f;
+  if(/^image\/(png|jpe?g|bmp)$/.test(f.type))try{
+    const m=await createImageBitmap(f),k=Math.min(1,1920/Math.max(m.width,m.height)),c=document.createElement('canvas');
+    c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m,0,0,c.width,c.height);m.close();
+    for(const q of [1,.9]){const b=await new Promise(r=>c.toBlob(r,'image/webp',q));if(b&&b.type==='image/webp'&&b.size<best.size)best=b;}
+  }catch(e){}
+  return {blob:best===f?new Blob([await f.arrayBuffer()],{type:f.type}):best}; // 元のファイルが消えても使えるように、中身を持つ
+}
+async function sameImage(a,b){
+  const x=imageBlob(a),y=imageBlob(b);if(x.size!==y.size)return false;
+  const [p,q]=(await Promise.all([x.arrayBuffer(),y.arrayBuffer()])).map(v=>new Uint8Array(v));return p.every((v,i)=>v===q[i]);
+}
+// 描き込みを、画像の上に重ねる絵にする
+function shape(m){
+  const n=v=>+v||0,c=esc(m.c||''),s=n(m.s),x=n(m.x),y=n(m.y);
+  if(m.t==='box')return '<rect x="'+x+'" y="'+y+'" width="'+n(m.w)+'" height="'+n(m.h)+'" rx="'+s+'" fill="none" stroke="'+c+'" stroke-width="'+s+'"/>';
+  if(m.t==='arrow'){
+    const x2=n(m.x2),y2=n(m.y2),dx=x2-x,dy=y2-y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,head=Math.min(s*4.5,len*.7),bx=x2-ux*head,by=y2-uy*head,half=head*.5,f=v=>v.toFixed(1);
+    return '<path d="M'+f(x)+' '+f(y)+'L'+f(bx+ux)+' '+f(by+uy)+'" stroke="'+c+'" stroke-width="'+s+'" stroke-linecap="round"/><path d="M'+f(x2)+' '+f(y2)+'L'+f(bx-uy*half)+' '+f(by+ux*half)+'L'+f(bx+uy*half)+' '+f(by-ux*half)+'Z" fill="'+c+'"/>';
   }
-  sec();
-  return {toc:useToc,title:title||'提案書',html:'<header class="cover"><div class="ttl"><h1>'+(title?R(titleAt,title,'m'):'提案書')+'</h1>'+lead.map(x=>'<p>'+x+'</p>').join('')+'</div>'+ART+(meta.length?'<dl>'+meta.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>':'')+'</header><main>'+(useToc&&toc.length?'<section class="sec"><div class="in"><nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav></div></section>':'')+h+'</main>'};
+  if(m.t==='text')return '<text x="'+x+'" y="'+(y+s*.88)+'" font-size="'+s+'" font-weight="700" fill="'+c+'" stroke="'+(m.c==='#ffc400'?'#222':'#fff')+'" stroke-width="'+s*.2+'" stroke-linejoin="round" paint-order="stroke">'+esc(String(m.v))+'</text>';
+  return '';
 }
-let cur;
-const state=$('state')?JSON.parse($('state').textContent):null,OLD='teian'+(state?'-'+state.id:''),KEY=OLD+':'+location.pathname; // 下書きはファイルごとに分けて残す
-let moved=false; // 以前の共通の下書きを引き継いだか
-if(state)Object.assign(images,state.images);
-// 追加した画像をブラウザ内に残す
-const db=new Promise((ok,ng)=>{const q=indexedDB.open('tejun-images',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);});
-db.catch(()=>{});
-async function keepImages(){try{const d=await db;await new Promise((ok,ng)=>{const x=d.transaction('img','readwrite');x.objectStore('img').put({...images},KEY);x.oncomplete=ok;x.onerror=x.onabort=()=>ng(x.error);});}catch(e){$('msg').textContent='画像を残すには「編集用を保存」を押してください';}}
-async function loadImages(){try{const d=await db;const get=k=>new Promise((ok,ng)=>{const q=d.transaction('img').objectStore('img').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);});let v=await get(KEY);const old=!v&&moved;if(old)v=await get(OLD);if(v){for(const k in v)if(!(k in added))images[k]=v[k];draw();if(old)keepImages();}}catch(e){}}
-const added={};
-const hist=[];let last=null,lastT=0;
-function refresh(){ // 完成版の中身・自動保存・「元に戻す」の記録を更新
-  const v=src.value;
-  if(last!==null&&v!==last){const now=Date.now();if(now-lastT>1000){hist.push(last);if(hist.length>200)hist.shift();}lastT=now;}
-  last=v;cur=render(v);document.title=cur.title;$('toc').setAttribute('aria-pressed',cur.toc);try{localStorage.setItem(KEY,v)}catch(e){}
+function markSvg(ref){const k=marks[ref];return k&&k.a.length?'<svg class="mark" viewBox="0 0 '+(+k.w||1)+' '+(+k.h||1)+'" preserveAspectRatio="none" aria-hidden="true">'+k.a.map(shape).join('')+'</svg>':'';}
+// 読み上げ用の説明。描き込んだ文字も入れる
+function imageLabel(ref,alt){const k=marks[ref],t=k?k.a.filter(m=>m.t==='text').map(m=>m.v):[];return (alt||'画像')+(t.length?'（画像に書いた文字: '+t.join('、')+'）':'')+'。押すと拡大';}
+
+// ───── テキストを読み取る ─────
+// field: 元のテキストの 行・位置・長さ と、表示する文字。右側で直したときに、同じ場所へ書き戻す
+const field=(line,col,len,text,kind)=>({line,col,len,text,kind});
+const HR=/^\s*(-{3,}|\*{3,}|_{3,})\s*$/;
+const BLOCK_START=/^\s*(#{1,6}\s|(?:-{3,}|\*{3,}|_{3,})\s*$|[-*]\s|\d+[.)]\s|>|\||```|!\[)/;
+const splitLines=t=>t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
+// 先頭の --- で挟んだ情報欄。「項目: 内容」以外の行があれば、情報欄ではなく本文として扱う
+const META=/^(\s*)([^:：]+)[:：]\s*(.*)$/;
+function frontMatter(lines){
+  const start=lines.findIndex(x=>x.trim());
+  if(start<0||lines[start].trim()!=='---')return null;
+  const end=lines.findIndex((x,k)=>k>start&&x.trim()==='---');
+  return end>0&&lines.slice(start+1,end).every(x=>!x.trim()||META.test(x))?{start,end}:null;
 }
-function draw(){refresh();out.innerHTML=render(src.value,true).html;}
-function undo(){if(!hist.length){$('msg').textContent='これ以上は戻せません';return;}src.value=last=hist.pop();lastT=0;draw();$('msg').textContent='1つ前に戻しました';}
-$('undo').onclick=undo;
-const PARTS={数字:':::数字\n00% | 何の数字か | 補足\n00時間 | 何の数字か | 補足\n:::',カード:':::カード\n見出し | 説明\n見出し | 説明\n見出し | 説明\n:::',比較:':::比較\n項目 | いま | 導入後\n項目名 | いまの状態 | 導入後の状態\n:::',流れ:':::流れ\n時期 | やること | 補足\n時期 | やること | 補足\n時期 | やること | 補足\n:::',お願い:':::お願い\nお願いしたいこと | 補足\n:::',大きな一文:'> **強調したい言葉** を入れた一文'};
-$('part').onchange=e=>{const p=PARTS[e.target.value];$('msg').textContent=e.target.value+' を入れました';e.target.value='';const v=src.value,k=v.indexOf('\n',src.selectionEnd),at=k<0?v.length:k;lastT=0;src.setRangeText('\n\n'+p+'\n',at,at,'end');draw();src.focus();};
-$('toc').onclick=()=>{ // 出す・出さないは先頭の「目次:」の行に書いておく
-  const L=src.value.split('\n'),v='目次: '+(cur.toc?'なし':'あり'),a=L.findIndex(x=>x.trim()),e=a>=0&&L[a].trim()==='---'?L.findIndex((x,k)=>k>a&&x.trim()==='---'):-1;
-  if(e>0){const k=L.findIndex((x,k)=>k>a&&k<e&&/^\s*目次\s*[:：]/.test(x));if(k>0)L[k]=v;else L.splice(e,0,v);}
-  else L.unshift('---',v,'---');
-  lastT=0;src.value=L.join('\n');draw();$('msg').textContent=cur.toc?'目次を付けました':'目次を外しました';
-};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&document.activeElement!==src&&!document.activeElement.closest('.ed')){e.preventDefault();undo();}});
-// 右側での編集を左のテキストへ書き戻す
-let before='',dirty=false;
-function md(n){
-  if(n.nodeType===3)return n.data;
-  if(n.nodeType!==1||/^(BR|BUTTON)$/.test(n.tagName))return '';
-  const s=[...n.childNodes].map(md).join('');
-  if(!s)return '';
-  if(/^(STRONG|B)$/.test(n.tagName))return '**'+s+'**';
-  if(n.tagName==='CODE')return '`'+s+'`';
-  if(n.tagName==='A'&&n.className==='url')return s;
-  if(n.tagName==='A')return '['+s+']('+n.getAttribute('href')+')';
+// 1行がまるごと画像なら [全体, 説明, 名前]
+const imageLine=l=>l.match(/^\s*!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+)\)\s*$/)||(l.split('![').length===2?l.match(/^\s*!\[([^\]]*)\]\((.+)\)\s*$/):null);
+// 表の1行をセルに分ける。\| と、`コード` の中の | は区切りにしない
+function tableCells(text,line){
+  const cells=[],end=text.trimEnd().length;let i=text.match(/^\s*\|?/)[0].length,from=i;
+  const add=to=>{const raw=text.slice(from,to),t=raw.trim();cells.push(field(line,from+(t?raw.length-raw.trimStart().length:Math.min(1,raw.length)),t.length,t.replace(/\\\|/g,'|'),'cell'));};
+  for(;i<end;i++){
+    if(text[i]==='\\'&&text[i+1]==='|')i++;
+    else if(text[i]==='`'){const close=text.indexOf('`',i+1);if(close>0&&close<end)i=close;}
+    else if(text[i]==='|'){add(i);from=i+1;}
+  }
+  if(from<end||!cells.length)add(end);
+  return cells;
+}
+// 箇条書きの1行。depth は字下げの幅
+function listItem(l){
+  const m=l!==undefined&&l.match(/^(\s*)(?:([-*])|(\d+)[.)])\s+(.*)$/);if(!m)return null;
+  const check=m[2]&&m[4].match(/^\[([ xX])\]\s*(.*)$/);
+  return {depth:m[1].replace(/\t/g,'    ').length,type:check?'check':m[2]?'bullet':'number',start:m[3],checked:!!check&&check[1]!==' ',text:check?check[2]:m[4]};
+}
+function parseDoc(source){
+  const lines=splitLines(source),blocks=[],meta=[];let title=null,toc=false,heads=false,i=0;
+  const tail=(line,text,kind)=>field(line,lines[line].length-text.length,text.length,text,kind); // 行の終わりまでの文字
+  const isOn=v=>!/^(なし|無し|off|no)?$/i.test(v.trim());
+  // 手順の見出し。先頭の [x] は、冒頭のチェックリストのチェック
+  const stepHead=(line,text)=>{const c=text.match(/^\[([ xX])\]\s+(.+)$/);return APP.steps?{type:'step',line,checked:!!c&&c[1]!==' ',field:tail(line,c?c[2]:text,'heading')}:{type:'step',line,field:tail(line,text,'heading')};};
+  const front=frontMatter(lines);
+  if(front){
+    for(let k=front.start+1;k<front.end;k++){
+      const m=lines[k].match(META);if(!m)continue;
+      const name=m[2].trim();
+      if(name==='目次')toc=isOn(m[3]);else if(APP.steps&&name==='手順チェック')heads=isOn(m[3]);else meta.push([field(k,m[1].length,name.length,name,'metaKey'),tail(k,m[3],'text')]);
+    }
+    i=front.end+1;
+  }
+  // 2文字以上の字下げで1段下げる
+  const readList=()=>{
+    const first=listItem(lines[i]),items=[];let it;
+    while((it=listItem(lines[i]))&&it.type===first.type&&it.depth>=first.depth&&it.depth<first.depth+2){
+      const item={line:i,checked:it.checked,field:tail(i,it.text,'text'),children:[]};i++;
+      while((it=listItem(lines[i]))&&it.depth>=first.depth+2)item.children.push(readList());
+      items.push(item);
+    }
+    return {type:'list',list:first.type,start:first.start,items};
+  };
+  while(i<lines.length){
+    const l=lines[i];let m;
+    if(!l.trim())i++;
+    else if(m=APP.readBlock?.(lines,i)){if(m.block)blocks.push(m.block);i=m.next;} // テンプレートごとの部品
+    else if(HR.test(l)){blocks.push({type:'hr'});i++;}
+    else if(m=l.match(/^#{4,6}\s+(.+)/)){blocks.push({type:'h4',field:tail(i,m[1],'heading')});i++;}
+    else if(/^\s*```/.test(l)){
+      const rows=[];i++;
+      while(i<lines.length&&!/^\s*```/.test(lines[i])){rows.push(field(i,0,lines[i].length,lines[i],'code'));i++;}
+      i++;blocks.push({type:'code',rows});
+    }
+    else if(m=l.match(/^#\s+(.+)/)){const f=tail(i,m[1],'heading');if(title)blocks.push({type:'h2',field:f});else title=f;i++;}
+    else if(m=l.match(/^##\s+(.+)/)){blocks.push({type:'h2',field:tail(i,m[1],'heading')});i++;}
+    else if(m=l.match(/^###\s+(.+)/)){blocks.push(stepHead(i,m[1]));i++;}
+    else if(/^\s*>/.test(l)){
+      const rows=[];let tag='';
+      for(;i<lines.length&&/^\s*>/.test(lines[i]);i++){
+        let t=lines[i].replace(/^\s*>\s?/,'');
+        const k=!rows.length&&t.match(/^(確認|注意|警告|重要|ポイント|補足|メモ)[:：]\s*(.*)$/);if(k){tag=k[1];t=k[2];}
+        rows.push(tail(i,t,'text'));
+      }
+      blocks.push({type:'note',tag,rows});
+    }
+    else if(/^\s*\|/.test(l)){
+      const rows=[];while(i<lines.length&&/^\s*\|/.test(lines[i])){rows.push(tableCells(lines[i],i));i++;}
+      const head=rows[1]&&rows[1].every(c=>/^:?-+:?$/.test(c.text));
+      blocks.push({type:'table',head:head?rows[0]:null,rows:rows.slice(head?2:0)});
+    }
+    else if(m=imageLine(l)){blocks.push({type:'image',alt:m[1],ref:m[2],caption:field(i,l.indexOf('[')+1,m[1].length,m[1],'caption')});i++;}
+    else if(listItem(l))blocks.push(readList());
+    else{const rows=[tail(i,l,'text')];i++;while(i<lines.length&&lines[i].trim()&&!BLOCK_START.test(lines[i])&&!APP.startsBlock?.(lines[i])){rows.push(tail(i,lines[i],'text'));i++;}blocks.push({type:'para',rows});}
+  }
+  return {title,meta,toc,heads,blocks};
+}
+
+// ───── HTMLにする ─────
+// look: どう出すか。{edit:右側で直せるようにする, final:完成版, src:画像の場所を返す関数, refs:使った画像の名前}
+const boldHtml=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+// 行の中の書き方。変換し終わった部分は \0番号\0 に置き換えて、二重に変換しない
+function inlineHtml(text,look){
+  const done=[],keep=html=>'\u0000'+(done.push(html)-1)+'\u0000';
+  let s=esc(text.replace(/\u0000/g,'')).replace(/`([^`]+)`/g,(_,c)=>keep('<code>'+c+'</code>'+COPY))
+    .replace(/!\[([^\]\u0000]*)\]\(((?:[^()\u0000]|\([^()\u0000]*\))+)\)/g,(all,alt,ref)=>keep('<span class="inpic" contenteditable="false" data-md="'+all+'">'+pictureHtml(unesc(ref),unesc(alt),look)+(alt?'<span class="cap">'+alt+'</span>':'')+'</span>'))
+    .replace(/\[([^\]]+)\]\(((?:[^()\s\u0000]|\([^()\s\u0000]*\))+)\)/g,(_,t,u)=>keep('<a href="'+safe(u)+'" data-u="'+u+'">'+boldHtml(t)+'</a>'))
+    .replace(/https?:\/\/[\w\-.~:\/?#\[\]@!$&'()+,;=%]+/g,m=>{const u=urlEnd(m);return keep('<a class="url" href="'+u+'">'+u+'</a>'+COPY)+m.slice(u.length);});
+  s=boldHtml(s);
+  while(s.includes('\u0000'))s=s.replace(/\u0000(\d+)\u0000/g,(_,i)=>done[i]);
   return s;
 }
-function put(l,c,n,s){const L=src.value.split('\n');L[l]=L[l].slice(0,c)+s+L[l].slice(c+n);const y=src.scrollTop;src.value=L.join('\n');src.scrollTop=y;}
-function sync(el){
-  const o=el.dataset.o,c=+el.dataset.c,n=+el.dataset.n;
-  let s=(o.includes('r')?el.textContent:[...el.childNodes].map(md).join('')).replace(/\n/g,' ').replace(/\u00a0/g,' ');
-  if(o.includes('p'))s=s.replace(/\|/g,'｜');
-  if(o.includes('k'))s=s.replace(/[:：]/g,' ');
-  if(o.includes('b'))s=s.replace(/[\[\]]/g,'');
-  put(+el.dataset.l,c,n,s);
-  out.querySelectorAll('.ed[data-l="'+el.dataset.l+'"]').forEach(x=>{if(+x.dataset.c>c)x.dataset.c=+x.dataset.c+s.length-n;});
-  el.dataset.n=s.length;dirty=true;refresh();
+function pictureHtml(ref,alt,look){
+  look.refs.add(ref);
+  if(isOutside(ref)&&!images.has(ref)&&!allowedOutside.has(ref)){
+    const u=esc(ref.trim());
+    return look.final?'<a class="ext" href="'+esc(/^\s*https?:/i.test(ref)?ref.trim():imgPath(ref))+'">外の画像: '+u+'</a>':'<button type="button" class="ext" data-u="'+esc(ref)+'">外の画像を表示する<span>'+u+'</span></button>';
+  }
+  if(look.missing&&look.missing.has(ref))return '<span class="noimg">画像が見つかりません: '+esc(ref)+'</span>';
+  const url=look.src(ref);
+  return '<span class="pic"><img tabindex="0" role="button" data-u="'+esc(ref)+'"'+(url?' src="'+url+'"':'')+' alt="'+esc(alt)+'" aria-label="'+esc(imageLabel(ref,alt))+'">'+markSvg(ref)+(look.edit?'<button type="button" class="mk" data-u="'+esc(ref)+'">描き込む</button>':'')+'</span>';
 }
-const edOf=e=>e.target.closest&&e.target.closest('.ed');
-out.addEventListener('focusin',e=>{const el=edOf(e);if(el){before=el.innerHTML;lastT=0;}});
+// 右側で直せる場所の種類。raw:書き方を変換しない / required:空にできない / clean:書き戻す前の置き換え / show:出すときの飾り
+const KINDS={
+  text:{name:'文章'},
+  heading:{name:'見出し',required:true},
+  cell:{name:'表の文字',clean:s=>s.replace(/\|/g,'\\|')},
+  code:{name:'コマンド',raw:true},
+  metaKey:{name:'項目の名前',raw:true,required:true,clean:s=>s.replace(/[:：]/g,' ')},
+  caption:{name:'画像の説明',raw:true,clean:s=>s.replace(/[\[\]]/g,'')},
+};
+function fieldHtml(f,look){
+  const kind=KINDS[f.kind];let html=kind.raw?esc(f.text):inlineHtml(f.text,look);
+  if(kind.show)html=kind.show(html);
+  if(!look.edit)return html;
+  return '<span class="ed" contenteditable="true" role="textbox" aria-label="'+kind.name+'" spellcheck="false" data-line="'+f.line+'" data-col="'+f.col+'" data-len="'+f.len+'" data-kind="'+f.kind+'">'+html.replace(/class="copy"/g,'class="copy" contenteditable="false"')+'</span>';
+}
+const tocText=(f,look)=>inlineHtml(f.text.replace(/!\[[^\]]*\]\([^)]*\)/g,''),look).replace(/<button.*?<\/button>/g,'').replace(/<[^>]+>/g,'');
+function listHtml(b,look){
+  const open=b.list==='check'?'<ul class="check">':b.list==='bullet'?'<ul>':'<ol start="'+b.start+'">';
+  return open+b.items.map(it=>{
+    const f=fieldHtml(it.field,look);
+    return '<li>'+(b.list==='check'?'<label><input type="checkbox"'+(it.checked?' checked':'')+(look.edit?' data-check="'+it.line+'"':'')+'><span>'+f+'</span></label>':f)+it.children.map(c=>listHtml(c,look)).join('')+'</li>';
+  }).join('')+(b.list==='number'?'</ol>':'</ul>');
+}
+function blockHtml(b,look){
+  const one=f=>fieldHtml(f,look),lines=rows=>rows.map(one).join('<br>'),own=APP.blockHtml?.(b,look);
+  if(own!==undefined)return own;
+  switch(b.type){
+    case 'hr':return '<hr>';
+    case 'h4':return '<h4>'+one(b.field)+'</h4>';
+    case 'code':return '<div class="code"><pre><code>'+b.rows.map(one).join('\n')+'</code></pre>'+COPY+'</div>';
+    case 'note':return '<div class="note'+(/確認|注意|警告|重要/.test(b.tag)?' warn':'')+'">'+(b.tag?'<b class="tag">'+b.tag+'</b>':'')+lines(b.rows)+'</div>';
+    case 'table':{
+      const row=(cells,tag)=>'<tr>'+cells.map(c=>'<'+tag+'>'+one(c)+'</'+tag+'>').join('')+'</tr>';
+      return '<div class="tbl"><table>'+(b.head?'<thead>'+row(b.head,'th')+'</thead>':'')+'<tbody>'+b.rows.map(r=>row(r,'td')).join('')+'</tbody></table></div>';
+    }
+    case 'image':return '<figure>'+pictureHtml(b.ref,b.alt,look)+(b.alt?'<figcaption>'+one(b.caption)+'</figcaption>':'')+'</figure>';
+    case 'list':return listHtml(b,look);
+    default:return '<p>'+lines(b.rows)+'</p>';
+  }
+}
+const titleText=doc=>doc.title?doc.title.text.replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1'):APP.name;
+KINDS.number={name:'数字',clean:KINDS.cell.clean,show:h=>h.replace(/^([+\-−±約]?)([\d.,]+)/,'$1<span class="big">$2</span>')};
+// 表紙の図形: 右へ行くほど高くなる階段
+const ART=(()=>{const c=['#1d3560','#27457a','#345a99','#c93a14'];let s='';for(let x=0;x<4;x++){const y=400-x*100;s+='<path fill="'+c[x]+'" d="M'+x*100+' '+(y+100)+'A100 100 0 0 1 '+(x+1)*100+' '+y+'V500H'+x*100+'Z"/>';if(x)s+='<path fill="#fff" fill-opacity=".09" d="M'+x*100+' 500A100 100 0 0 1 '+(x+1)*100+' 400V500Z"/>';}return '<svg viewBox="0 0 400 500" aria-hidden="true">'+s+'</svg>';})();
+// ::: で挟んだ部品を読む
+function readPart(lines,i){
+  const m=lines[i].match(/^\s*:::\s*(\S*)/);if(!m)return null;
+  const part=m[1],rows=[];i++;
+  while(i<lines.length&&!/^\s*:::\s*$/.test(lines[i])&&!/^##?\s/.test(lines[i])){
+    if(lines[i].trim()){const cells=tableCells(lines[i],i);if(part==='数字')cells[0].kind='number';rows.push(cells);}
+    i++;
+  }
+  if(/^\s*:::/.test(lines[i]||''))i++;
+  return {block:rows.length?{type:'part',part,rows}:null,next:i};
+}
+function partHtml(b,look){
+  const one=f=>fieldHtml(f,look);
+  if(b.type==='note'&&!b.tag)return '<div class="say">'+b.rows.map(one).join('<br>')+'</div>';
+  if(b.type!=='part')return undefined;
+  const rows=b.rows.map(r=>r.map(one)),box=(name,keys)=>'<div class="'+name+'">'+rows.map(r=>'<div>'+keys.map((k,x)=>r[x]?'<div class="'+k+'">'+r[x]+'</div>':'').join('')+'</div>').join('')+'</div>';
+  switch(b.part){
+    case '数字':return box('nums',['v','k','d']);
+    case '流れ':return box('flow',['w','k','d']);
+    case 'お願い':return box('asks',['k','d']);
+    case '比較':return '<div class="tbl"><table class="cmp"><thead><tr>'+rows[0].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    default:return box('cards',['k','d']);
+  }
+}
+// 提案書全体。見出し(##)ごとに1つの帯にする。数字があれば紺、お願いがあれば朱色
+function render(source,look={}){
+  look={src:screenSrc,refs:new Set(),...look};
+  const doc=parseDoc(source),toc=[],lead=[];let html='',body='',tone='';
+  const heading=(f,sub)=>{const id='s'+(toc.length+1);toc.push('<li'+(sub?' class="sub"':'')+'><a href="#'+id+'">'+tocText(f,look)+'</a></li>');return ' id="'+id+'">'+fieldHtml(f,look);};
+  const endSection=()=>{if(body)html+='<section class="sec'+tone+'"><div class="in">'+body+'</div></section>';body=tone='';};
+  for(const b of doc.blocks){
+    if(b.type==='h2'){endSection();body='<h2'+heading(b.field)+'</h2>';}
+    else if(b.type==='step')body+='<h3'+heading(b.field,true)+'</h3>';
+    else if(b.type==='para'&&!html&&!body)lead.push(blockHtml(b,look)); // 最初の見出しより前の文章は、表紙に出す
+    else if(b.type!=='hr'||html||body){body+=blockHtml(b,look);if(b.part==='お願い')tone=' ask';else if(b.part==='数字'&&!tone)tone=' dark';}
+  }
+  endSection();
+  const metaHtml=doc.meta.map(([k,v])=>'<div><dt>'+fieldHtml(k,look)+'</dt><dd>'+fieldHtml(v,look)+'</dd></div>').join('');
+  return {
+    title:titleText(doc),titled:!!doc.title,toc:doc.toc,heads:false,list:'',refs:look.refs,
+    html:'<header class="cover"><div class="ttl"><h1>'+(doc.title?fieldHtml(doc.title,look):APP.name)+'</h1>'+lead.join('')+'</div>'+ART+(metaHtml?'<dl>'+metaHtml+'</dl>':'')+'</header><main>'+(doc.toc&&toc.length?'<section class="sec"><div class="in"><nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav></div></section>':'')+html+'</main>'
+  };
+}
+
+// 完成版。表紙から始まる、見るだけのHTML
+function finalPage(r){
+  const js=finalScripts(r).join('');
+  return '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>'+$('docstyle').textContent+'</style></head><body><article class="doc">'+r.html+'</article>'+(js?'<script>'+js+'<\/script>':'')+'</body></html>';
+}
+
+// ───── ブラウザの中の保存場所（IndexedDB） ─────
+const db=new Promise((ok,ng)=>{const q=indexedDB.open('tejun-images',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error);});
+db.catch(()=>{});
+async function dbRun(mode,work){const d=await db;return new Promise((ok,ng)=>{const x=d.transaction('img',mode),r=work(x.objectStore('img'));x.oncomplete=()=>ok(r.result);x.onerror=x.onabort=()=>ng(x.error);});}
+const dbGet=k=>dbRun('readonly',s=>s.get(k)),dbPut=(k,v)=>dbRun('readwrite',s=>s.put(v,k)),dbDelete=k=>dbRun('readwrite',s=>s.delete(k));
+const startingWith=k=>IDBKeyRange.bound(k,k+'\uffff');
+
+// ───── いま編集している手順書（target） ─────
+// docId:手順書ごとの番号 / baseId:もとにした版の番号（保存のたびに変わる） / own:開いているこのファイル自身か / file:保存先
+// slot:下書きの番号（タブごとに別） / base:保存済みの内容 / stored:下書きとしてブラウザに入れた画像
+const PLACE=location.host+location.pathname,HERE=location.href.split('#')[0];
+const newTarget=o=>({docId:newId(),baseId:null,own:false,file:null,slot:newId(),base:{text:null,marks:'{}',images:new Map()},stored:new Map(),hasDraft:false,...o});
+const ownGroup=()=>APP.id+'-draft:'+(state?state.doc:'')+'@'+PLACE+'|',NEW_GROUP=APP.id+'-draft:new@'+PLACE+'|';
+const draftKey=t=>(t.own?ownGroup():NEW_GROUP)+t.slot;
+const fileKey=t=>t.own?'file:'+HERE:'file:'+draftKey(t);
+let target=newTarget(state?{docId:state.doc,baseId:state.id,own:true,base:{text:state.text,marks:'{}',images:fileImages}}:{base:{text:SAMPLE,marks:'{}',images:new Map()}});
+let ownBase=target.base; // このファイル自身に保存されている内容
+let cur;                // いまの表示（render の結果）
+let viewing=!!state;    // 保存した手順書は、見るだけの画面で開く
+const markText=()=>{const o={};for(const k in marks)if(cur.refs.has(k))o[k]=marks[k];return JSON.stringify(o);};
+function isChanged(){
+  const b=target.base;if(src.value!==b.text||markText()!==b.marks)return true;
+  for(const r of cur.refs)if(images.get(r)!==b.images.get(r))return true;
+  return false;
+}
+
+// ───── 下書き ─────
+// 文章と描き込みは localStorage、画像は IndexedDB。下書きはタブごとに分け、使っている間は鍵（navigator.locks）を持つ
+const trouble={text:false,images:false};
+function setTrouble(kind,on){
+  trouble[kind]=on;
+  $('warn').textContent=trouble.text?'下書きを保存できていません。「上書き保存」で残してください':trouble.images?'画像の下書きを保存できていません。「上書き保存」で残してください':'';
+}
+addEventListener('beforeunload',e=>{if((trouble.text||trouble.images)&&isChanged())e.preventDefault();});
+const heldSlots=new Set();
+function holdSlot(t){
+  const key=draftKey(t);if(heldSlots.has(key)||!navigator.locks)return;
+  heldSlots.add(key);navigator.locks.request(key,()=>new Promise(()=>{})).catch(()=>{});
+}
+async function slotsInUse(){try{return new Set((await navigator.locks.query()).held.map(l=>l.name));}catch(e){return new Set(heldSlots);}}
+let imageQueue=Promise.resolve();
+const queueImages=work=>{imageQueue=imageQueue.then(work).then(()=>setTrouble('images',false),()=>setTrouble('images',true));};
+function saveDraft(){
+  const t=target;
+  if(!isChanged()){removeDraft(t);return;}
+  if(!t.hasDraft&&!t.own&&t.file)queueImages(()=>dbPut(fileKey(t),t.file));
+  t.hasDraft=true;
+  try{localStorage.setItem(draftKey(t),JSON.stringify({text:src.value,marks:markText(),docId:t.docId,baseId:t.baseId,title:cur.title,time:Date.now()}));setTrouble('text',false);}catch(e){setTrouble('text',true);}
+  // このファイル自身なら変えた画像だけ、別の手順書なら全部を入れる
+  const want=[...images].filter(([k,m])=>!t.own||t.base.images.get(k)!==m);
+  if(want.length===t.stored.size&&want.every(([k,m])=>t.stored.get(k)===m))return;
+  queueImages(async()=>{
+    const names=new Set(want.map(x=>x[0])),key=draftKey(t)+'|';
+    for(const [k,m] of want)if(t.stored.get(k)!==m){await dbPut(key+k,imageBlob(m));t.stored.set(k,m);}
+    for(const k of [...t.stored.keys()])if(!names.has(k)){await dbDelete(key+k);t.stored.delete(k);}
+  });
+}
+function dropDraft(key){try{localStorage.removeItem(key);}catch(e){}queueImages(async()=>{await dbDelete(startingWith(key+'|'));await dbDelete('file:'+key);});}
+function removeDraft(t){if(!t.hasDraft)return;t.hasDraft=false;setTrouble('text',false);dropDraft(draftKey(t));queueImages(async()=>t.stored.clear());}
+// ほかのタブが使っていない下書き。新しい順
+async function findDrafts(group){
+  const used=await slotsInUse(),found=[];
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith(group)&&!used.has(key)&&!heldSlots.has(key))try{found.push({...JSON.parse(localStorage.getItem(key)),key,slot:key.slice(group.length),own:group!==NEW_GROUP});}catch(e){}}}catch(e){}
+  return found.sort((a,b)=>b.time-a.time);
+}
+async function openDraft(d){
+  const saved=new Map();
+  try{
+    const range=startingWith(d.key+'|'),[keys,blobs]=await Promise.all([dbRun('readonly',s=>s.getAllKeys(range)),dbRun('readonly',s=>s.getAll(range))]);
+    keys.forEach((k,i)=>saved.set(k.slice(d.key.length+1),{blob:blobs[i]}));
+  }catch(e){}
+  const t=newTarget({docId:d.docId,baseId:d.baseId,own:d.own,slot:d.slot,stored:new Map(saved),hasDraft:true,...(d.own?{base:target.own?target.base:ownBase}:{})});
+  try{t.file=await dbGet(fileKey(t))||null;}catch(e){}
+  images=new Map([...(d.own?t.base.images:[]),...saved]);marks=bare(JSON.parse(d.marks));
+  target=t;holdSlot(t);newStep();src.value=d.text;draw();newStep();
+}
+// 前の版のテンプレートが残した下書きを、いまの形に移す
+async function importOldDraft(){
+  for(const old of [APP.id+':'+location.pathname,APP.id])try{
+    const text=localStorage.getItem(old);if(text===null)continue;
+    let pictures=null;try{pictures=await dbGet(old);}catch(e){}
+    if(text!==SAMPLE){
+      const t=newTarget({}),key=draftKey(t);
+      localStorage.setItem(key,JSON.stringify({text,marks:localStorage.getItem(old+':marks')||'{}',docId:t.docId,baseId:null,title:render(text).title,time:Date.now()}));
+      for(const k in pictures||{}){const m=/^data:([^;,]+);base64,/.exec(pictures[k]);if(m)await dbPut(key+'|'+k,new Blob([decode64(pictures[k].slice(m[0].length))],{type:m[1]}));}
+    }
+    localStorage.removeItem(old);localStorage.removeItem(old+':marks');dbDelete(old).catch(()=>{});
+  }catch(e){}
+}
+// 書きかけの一覧
+const timeText=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+async function showDrafts(note){
+  const list=[...(state?await findDrafts(ownGroup()):[]),...await findDrafts(NEW_GROUP)];
+  if(!list.length){say('書きかけはありません');return;}
+  $('draftnote').textContent=note||'開く書きかけを選びます。';
+  $('draftlist').replaceChildren(...list.map(d=>{
+    const li=document.createElement('li'),p=document.createElement('p'),open=document.createElement('button'),del=document.createElement('button');
+    const old=d.own&&state&&d.baseId!==state.id;
+    p.innerHTML='<b>'+esc(d.title)+'</b><br>'+timeText(d.time)+'・'+d.text.length+'文字'+(old?'<br>ほかの人が保存する前の版に書いたもの':d.own?'':state?'<br>この画面で書いた別の'+APP.name:'');
+    open.textContent='開く';open.className='main';open.onclick=async()=>{$('drafts').close();await openDraft(d);say('書きかけを開きました（「元に戻す」で前の文章に戻せます）'+(old?'。いまのファイルにはほかの人の変更が入っているので、上書きの前に確認が出ます':''));};
+    del.textContent='消す';del.onclick=()=>{if(!confirm('「'+d.title+'」の書きかけを消しますか？'))return;dropDraft(d.key);li.remove();if(!$('draftlist').children.length)$('drafts').close();};
+    li.append(p,open,del);return li;
+  }));
+  if(!$('drafts').open)$('drafts').showModal();
+}
+$('draftsx').onclick=()=>$('drafts').close();
+$('opendraft').onclick=()=>showDrafts();
+
+// ───── 元に戻す・やり直す ─────
+// 1つの記録は {text,marks,images,target}。続けて入力していても、3秒ごとに区切る
+const past=[],future=[];let last=null,lastEditAt=0,stepStartAt=0,composing=false,midInput=false; // midInput: 日本語の変換の途中
+const newStep=()=>{lastEditAt=0;}; // 次の変更を、別の1回として記録する
+function refresh(shown=render(src.value)){ // 目次ボタン・下書き・記録を更新
+  cur=shown;
+  const now={text:src.value,marks:markText(),images,target},t=Date.now();
+  if(last&&(now.text!==last.text||now.marks!==last.marks||now.images!==last.images||now.target!==last.target)){
+    if(!midInput&&(t-lastEditAt>1000||t-stepStartAt>3000||now.images!==last.images||now.target!==last.target)){past.push(last);if(past.length>300)past.shift();stepStartAt=t;}
+    midInput=composing;lastEditAt=t;future.length=0;
+  }
+  last=now;document.title=cur.title;$('toc').setAttribute('aria-pressed',cur.toc);$('heads')?.setAttribute('aria-pressed',cur.heads);saveDraft();
+}
+function restore(from,to,done,none){
+  if(viewing)return;
+  if(!from.length){say(none);return;}
+  to.push(last);const s=from.pop();
+  src.value=s.text;marks=bare(JSON.parse(s.marks));images=s.images;target=s.target;last=s;typedInText=false;newStep();draw();say(done);
+}
+const undo=()=>restore(past,future,'1つ前に戻しました','これ以上は戻せません');
+const redo=()=>restore(future,past,'1つ先に進めました','これ以上は進めません');
+$('undo').onclick=undo;$('redo').onclick=redo;
+let typedInText=false; // 左のテキスト欄に、ブラウザ側の「元に戻す」が使える入力があるか
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  const k=e.key.toLowerCase(),dialog=document.querySelector('dialog[open]');
+  if(k==='s'&&!e.shiftKey){ // ブラウザの「ページを保存」では編集した内容が入らないので、上書き保存にする
+    e.preventDefault();if(dialog)return;
+    if(viewing&&!isChanged())say('変更はありません（直すときは「編集する」を押します）');else overwrite();
+    return;
+  }
+  if(dialog||viewing||e.target.closest&&e.target.closest('.ed')||e.target===src&&typedInText)return;
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo();}else if(k==='y'||k==='z'){e.preventDefault();redo();}
+});
+
+// ───── 表示 ─────
+// 表示を入れ替える。表示中の画像はそのまま使い回す
+function paint(html){
+  const t=document.createElement('template'),old=new Map(),key=i=>i.dataset.u+'\n'+(i.getAttribute('src')||'');t.innerHTML=html;
+  out.querySelectorAll('.pic img').forEach(i=>{const k=key(i);if(!old.has(k))old.set(k,[]);old.get(k).push(i);});
+  t.content.querySelectorAll('.pic img').forEach(i=>{const o=(old.get(key(i))||[]).shift();if(o){o.alt=i.alt;o.setAttribute('aria-label',i.getAttribute('aria-label'));i.replaceWith(o);}});
+  out.replaceChildren(t.content);showWaiting();
+}
+// まだ変換していない画像を、見えているところから順に出す
+let showing=false;
+const waitingImages=()=>[...out.querySelectorAll('.pic img:not([src])')];
+const reveal=i=>{const m=images.get(i.dataset.u);i.src=m?imageUrl(m):'#';};
+async function showWaiting(){
+  if(showing)return;showing=true;
+  try{
+    for(let list;(list=waitingImages()).length;await wait(0)){
+      const until=performance.now()+12;
+      const near=list.filter(i=>{const r=i.getBoundingClientRect();return r.bottom>-innerHeight&&r.top<innerHeight*2;});
+      for(const i of near.length?near:list){reveal(i);if(performance.now()>until)break;}
+    }
+  }finally{showing=false;}
+}
+addEventListener('beforeprint',()=>waitingImages().forEach(reveal));
+const side=$('side'),view=document.querySelector('.view');
+const sideHtml=l=>l?'<b>目次</b><ul>'+l+'</ul>':'';
+const markSide=sideNav(side,view,out);
+function draw(){
+  const shown=render(src.value,{edit:!viewing});
+  if(viewing){cur=shown;document.title=cur.title;paint(cur.html);document.body.classList.toggle('hasside',!!cur.list);side.innerHTML=sideHtml(cur.list);markSide();}
+  else{refresh(shown);paint(shown.html);}
+}
+function setMode(v){viewing=v;document.body.classList.toggle('viewing',v);$('edit').textContent=v?'編集する':'編集を終える';draw();}
+let opened=!state; // 書きかけを確かめたか
+$('edit').onclick=async()=>{
+  say('');
+  if(!viewing){setMode(true);if(isChanged())say(target.own||target.file?'まだ上書き保存していません':'ファイルに残すには「編集する」→「上書き保存」');return;}
+  if(opened){setMode(false);return;}
+  opened=true;
+  const drafts=await findDrafts(ownGroup()),others=[...await slotsInUse()].some(k=>k.startsWith(ownGroup()));
+  holdSlot(target);setMode(false);
+  if(drafts.length===1&&drafts[0].baseId===state.id){await openDraft(drafts[0]);say('前の書きかけを開きました（「元に戻す」で保存済みの文章に戻せます）');}
+  else if(drafts.length)await showDrafts(drafts.some(d=>d.baseId!==state.id)?'このファイルは、書きかけのあとに保存されています。書きかけを開くか、閉じていまのファイルの文章から編集します。':'書きかけが'+drafts.length+'つあります。');
+  if(others)say('別のタブでも、この'+APP.name+'を編集しています');
+};
+src.addEventListener('compositionstart',()=>{composing=true;});out.addEventListener('compositionstart',()=>{composing=true;});
+src.addEventListener('compositionend',()=>{composing=midInput=false;});out.addEventListener('compositionend',()=>{composing=midInput=false;});
+src.oninput=()=>{typedInText=true;draw();};
+// 出す・出さないは、先頭の「目次:」「手順チェック:」の行に書いておく
+function setOption(name,on){
+  const lines=src.value.split('\n'),v=name+': '+(on?'あり':'なし'),front=frontMatter(lines);
+  if(front){const k=lines.findIndex((x,i)=>i>front.start&&i<front.end&&x.split(/[:：]/)[0].trim()===name&&/[:：]/.test(x));if(k>0)lines[k]=v;else lines.splice(front.end,0,v);}
+  else lines.unshift('---',v,'---');
+  newStep();setText(lines.join('\n'));say(name+(on?'を付けました':'を外しました'));
+}
+$('toc').onclick=()=>setOption('目次',!cur.toc);
+function setText(t){src.value=t;typedInText=false;draw();}
+// 左のテキスト欄を出す・隠す（次に開いたときも同じ状態にする）
+function showText(on){document.querySelector('.work').classList.toggle('notext',!on);$('text').setAttribute('aria-pressed',on);}
+$('text').onclick=()=>{const on=$('text').getAttribute('aria-pressed')!=='true';showText(on);try{localStorage.setItem(APP.id+'-textpane',on?'1':'0')}catch(e){}};
+{let on=true;try{on=localStorage.getItem(APP.id+'-textpane')!=='0'}catch(e){}showText(on);}
+
+// ───── 右側での編集を、左のテキストへ書き戻す ─────
+let before='',dirty=false;
+// 表示をテキストの書き方に戻す。太字とコードの中では、太字の記号を付けない
+function toMarkdown(n,plain){
+  if(n.nodeType===3)return n.data;
+  if(n.nodeType!==1||/^(BR|BUTTON)$/.test(n.tagName))return '';
+  if(n.dataset.md!==undefined)return n.dataset.md;
+  const bold=/^(STRONG|B)$/.test(n.tagName),code=n.tagName==='CODE';
+  const s=[...n.childNodes].map(c=>toMarkdown(c,plain||bold||code)).join('');
+  if(!s)return '';
+  if(bold)return plain||!s.trim()?s:'**'+s+'**';
+  if(code)return '`'+s+'`';
+  if(n.tagName==='A'&&!n.classList.contains('url'))return '['+s+']('+(n.dataset.u||n.getAttribute('href'))+')';
+  return s;
+}
+const fieldText=el=>[...el.childNodes].map(n=>toMarkdown(n)).join('');
+function replaceInText(line,col,len,s){const L=src.value.split('\n');L[line]=L[line].slice(0,col)+s+L[line].slice(col+len);const y=src.scrollTop;src.value=L.join('\n');src.scrollTop=y;typedInText=false;}
+function writeBack(el){
+  const {line,col,len,kind:name}=el.dataset,kind=KINDS[name];
+  let s=(kind.raw?el.textContent:fieldText(el)).replace(/\n/g,' ').replace(/\u00a0/g,' ');
+  if(kind.clean)s=kind.clean(s);
+  replaceInText(+line,+col,+len,s);
+  out.querySelectorAll('.ed[data-line="'+line+'"]').forEach(x=>{if(+x.dataset.col>+col)x.dataset.col=+x.dataset.col+s.length-len;});
+  el.dataset.len=s.length;dirty=true;refresh();
+}
+const fieldOf=e=>e.target.closest&&e.target.closest('.ed');
+out.addEventListener('focusin',e=>{const el=fieldOf(e);if(el){before=el.innerHTML;newStep();}});
 out.addEventListener('input',e=>{
-  const el=edOf(e);if(el)return sync(el);
-  if(e.target.dataset.x){const l=+e.target.dataset.x;lastT=0;put(l,src.value.split('\n')[l].indexOf('[')+1,1,e.target.checked?'x':' ');refresh();}
+  const el=fieldOf(e);if(el)return writeBack(el);
+  if(e.target.dataset.check){const l=+e.target.dataset.check;newStep();replaceInText(l,src.value.split('\n')[l].indexOf('[')+1,1,e.target.checked?'x':' ');refresh();}
+  if(e.target.dataset.head){ // 冒頭のチェックリスト。見出しの行の先頭に [x] を付ける・外す
+    const l=+e.target.dataset.head,m=src.value.split('\n')[l].match(/^(#+\s+)(\[[ xX]\]\s+)?/),old=(m[2]||'').length,mark=e.target.checked?'[x] ':'';
+    newStep();replaceInText(l,m[1].length,old,mark);
+    out.querySelectorAll('.ed[data-line="'+l+'"]').forEach(x=>{x.dataset.col=+x.dataset.col+mark.length-old;});
+    refresh();
+  }
 });
 out.addEventListener('focusout',e=>{
-  const el=edOf(e);if(!el)return;
-  if(el.dataset.o.includes('m')&&![...el.childNodes].map(md).join('').trim()){el.innerHTML=before;sync(el);}
-  if(dirty&&!out.contains(e.relatedTarget)){dirty=false;out.innerHTML=render(src.value,true).html;}
+  const el=fieldOf(e);if(!el)return;
+  if(KINDS[el.dataset.kind].required&&!fieldText(el).trim()){el.innerHTML=before;writeBack(el);}
+  if(dirty&&!out.contains(e.relatedTarget)){dirty=false;paint(render(src.value,{edit:!viewing}).html);}
 });
 out.addEventListener('beforeinput',e=>{
-  const el=edOf(e);if(!el)return;
+  const el=fieldOf(e);if(!el)return;
   if(/^insert(Paragraph|LineBreak)$/.test(e.inputType)){e.preventDefault();el.blur();}
-  else if(/^format(?!Bold)/.test(e.inputType)||e.inputType==='insertFromDrop')e.preventDefault();
+  else if(/^format(?!Bold)/.test(e.inputType)||/^(insertFromDrop|deleteByDrag)$/.test(e.inputType))e.preventDefault();
 });
-out.addEventListener('paste',e=>{if(edOf(e)){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g,' ').trim());}});
-out.addEventListener('click',e=>{if(edOf(e))e.preventDefault();});
-function dl(name,body,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('msg').textContent=name+' を保存しました';}
-const fname=()=>cur.title.replace(/[\\/:*?"<>|]/g,'_');
-let saved=null;try{saved=localStorage.getItem(KEY);if(saved===null&&(saved=localStorage.getItem(OLD))!==null){moved=true;localStorage.setItem(KEY,saved);localStorage.removeItem(OLD);}}catch(e){}
-src.value=saved??(state?state.text:$('sample').textContent);draw();loadImages();
-src.oninput=draw;
-$('new').onclick=()=>{lastT=0;src.value=$('sample').textContent;draw();lastT=0;src.scrollTop=0;$('msg').textContent='見本から始めます（「元に戻す」で前の文章に戻せます）';};
-$('open').onclick=()=>$('fmd').click();
-// UTF-8 / UTF-16 / Shift_JIS のテキストを読む
-async function readText(f){
-  const d=new Uint8Array(await f.arrayBuffer()),as=(c,o)=>new TextDecoder(c,o).decode(d);
-  if(d[0]===0xff&&d[1]===0xfe)return as('utf-16le');
-  if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
-  try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
+out.addEventListener('dragstart',e=>{if(!viewing)e.preventDefault();}); // 選んだ文字をドラッグしても動かない（消えない）ようにする
+out.addEventListener('paste',e=>{if(fieldOf(e)){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g,' ').trim());}});
+out.addEventListener('click',e=>{if(fieldOf(e))e.preventDefault();});
+// Ctrl + ↑↓ で前後の見出しへ、Esc で上のボタンへ
+out.addEventListener('keydown',e=>{
+  if(viewing||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();$('edit').focus();return;}
+  if(!e.ctrlKey||!/^Arrow(Up|Down)$/.test(e.key))return;
+  e.preventDefault();
+  const down=e.key==='ArrowDown',at=document.activeElement,heads=[...out.querySelectorAll('h1 .ed,h2 .ed,h3 .ed')];
+  const next=down?heads.find(h=>at.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING):heads.reverse().find(h=>at.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_PRECEDING);
+  if(next){next.focus();next.scrollIntoView({block:'nearest'});}
+});
+// 外の画像は、押されてから読み込む
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.ext');if(!b)return;e.preventDefault();allowedOutside.add(b.dataset.u);draw();});
+// 見つからない画像の案内。フォルダに入れて画面に戻ると出直す
+out.addEventListener('error',e=>{if(e.target.tagName!=='IMG')return;let u=e.target.getAttribute('src');try{u=decodeURIComponent(u);}catch(x){}const d=document.createElement('span');d.className='noimg';d.textContent='画像が見つかりません: '+u.slice(0,200);e.target.replaceWith(d);},true);
+window.addEventListener('focus',()=>{if(out.querySelector('.noimg')&&!document.activeElement.closest('.ed'))draw();});
+
+// ───── 新しく作る・読み込む・画像を追加 ─────
+// 別の手順書にする。前のファイルと下書きには、もう書き込まない
+function detach(base,keepImages){
+  target=newTarget({base});holdSlot(target);
+  if(!keepImages){images=new Map();marks=bare();}
 }
-$('fmd').onchange=async e=>{const f=e.target.files[0];if(f){lastT=0;src.value=await readText(f);draw();$('msg').textContent=f.name+' を読み込みました';}e.target.value='';};
+$('new').onclick=()=>{newStep();detach({text:SAMPLE,marks:'{}',images:new Map()});setText(SAMPLE);newStep();src.scrollTop=0;say('見本から始めます（「元に戻す」で前の文章に戻せます）');};
+$('open').onclick=()=>$('fmd').click();
+$('fmd').onchange=async e=>{
+  const f=e.target.files[0];
+  if(f){
+    const t=await readText(f),next=render(t),same=next.titled&&cur.titled&&next.title===cur.title; // タイトルが同じなら、同じ手順書の文章を入れ直したとみなして画像を残す
+    newStep();detach({text:null,marks:'{}',images:new Map()},same);setText(t);newStep();say(f.name+' を読み込みました');
+  }
+  e.target.value='';
+};
 $('img').onclick=()=>$('fimg').click();
 $('fimg').onchange=async e=>{
-  for(const f of [...e.target.files]){
-    const name=f.name.replace(/[()\s]/g,'_');
-    added[name]=1;images[name]=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f);});
-    if(!src.value.includes(']('+name+')'))src.setRangeText('\n![]('+name+')\n',src.selectionEnd,src.selectionEnd,'end');
+  const files=[...e.target.files],renamed=[],t=target;e.target.value='';
+  newStep();
+  for(const [i,f] of files.entries()){
+    say('画像を追加しています '+(i+1)+' / '+files.length);
+    const m=await light(f);if(target!==t){say('画像の追加をやめました');return;}
+    let name=f.name.replace(/[()\[\]\s]/g,'_'),fill=!images.has(name)&&cur.refs.has(name); // 文章に名前だけ書いてあった画像
+    if(images.has(name)&&!await sameImage(images.get(name),m)){ // 同じ名前の別の画像は、番号を付けて両方残す
+      const [,head,ext]=name.match(/^(.*?)(\.[^.]*)?$/);let n=2;while(images.has(head+'_'+n+(ext||''))||cur.refs.has(head+'_'+n+(ext||'')))n++;
+      name=head+'_'+n+(ext||'');renamed.push(name);
+    }
+    if(!images.has(name))setImage(name,m);
+    if(!fill)src.setRangeText('\n![]('+name+')\n',src.selectionEnd,src.selectionEnd,'end');
   }
-  e.target.value='';draw();keepImages();
+  typedInText=false;draw();newStep();
+  say(files.length?'画像を'+files.length+'枚追加しました'+(renamed.length?'（同じ名前の画像があるので '+renamed.join('、')+' にしました）':''):'');
 };
-$('savemd').onclick=()=>dl(fname()+'.md',src.value,'text/markdown');
-// images フォルダの画像を保存するファイルへ埋め込む（最初の1回だけフォルダを選ぶ）
-let dirFiles=null,afterPick=null;
-const usedRefs=()=>[...new Set(src.value.split('\n').map(imgLine).filter(Boolean).map(m=>m[2]))];
-async function withImages(save){
-  const need=usedRefs().filter(u=>!images[u]&&!isWeb(u)&&safe(u)!=='#');
-  if(need.length&&!dirFiles){afterPick=()=>withImages(save);$('msg').textContent='images フォルダを選んでください';$('fdir').click();return;}
-  const got={},miss=[];
-  for(const u of need){
-    const p=imgPath(u).toLowerCase(),tail=p.replace(/^[^\/]+\//,'');
-    const rel=x=>x.webkitRelativePath.toLowerCase();
-    const f=dirFiles.find(x=>rel(x)===p||rel(x).endsWith('/'+p))||dirFiles.find(x=>rel(x).split('/').slice(1).join('/')===tail);
-    try{if(!f)throw 0;got[u]=await new Promise((ok,ng)=>{const x=new FileReader();x.onload=()=>ok(x.result);x.onerror=()=>ng(x.error);x.readAsDataURL(f);});}catch(e){miss.push(u);}
-  }
-  if(miss.length){dirFiles=null;$('msg').textContent='見つからない画像: '+miss.join('、')+'（もう一度保存を押すとフォルダを選び直せます）';return;}
-  save(got);
+
+// ───── 画像に描き込む画面 ─────
+// job: いま描き込んでいる画像 {u:名前, img, w, h, a:[枠・矢印・文字・ぼかし], undo, sel:選んでいる番号, start:開いたときの a, drag, at:同じ画像の何番目か}
+const paintDialog=$('paint'),paintCanvas=$('pcv'),paintSvg=$('psv'),paintBox=$('pbox');
+let job=null,textInput=null;
+const pen={t:'box',c:'#f03c00',s:2};
+const sayPaint=t=>{$('pmsg').textContent=t;};
+const penUnit=()=>Math.max(1,job.w/700),penSize=t=>+((t==='text'?[0,18,26,38]:[0,2.5,4,7])[pen.s]*penUnit()).toFixed(1);
+const TIPS={sel:'動かしたい枠・矢印・文字を押して、ドラッグします',box:'囲みたいところをドラッグします',arrow:'矢印の根元から先に向かってドラッグします',text:'文字を置きたいところをクリックします',blur:'隠したいところをドラッグします（保存したあとは元に戻せません）'};
+out.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mk');if(b)openPaint(b.dataset.u,b.parentNode.querySelector('img'));});
+function openPaint(u,img){
+  if(!img||!img.naturalWidth)return;
+  const w=img.naturalWidth,h=img.naturalHeight,k=marks[u],a=k?JSON.parse(JSON.stringify(k.a)):[];
+  if(k&&k.w!==w){const f=w/k.w,g=h/k.h;a.forEach(m=>{m.x*=f;m.y*=g;m.s*=f;if(m.t==='box'){m.w*=f;m.h*=g;}if(m.t==='arrow'){m.x2*=f;m.y2*=g;}});}
+  job={u,img,w,h,a,undo:[],sel:-1,start:JSON.stringify(a),drag:null,at:[...out.querySelectorAll('.mk')].filter(b=>b.dataset.u===u).findIndex(b=>b.parentNode.contains(img))};
+  paintCanvas.width=w;paintCanvas.height=h;paintSvg.setAttribute('viewBox','0 0 '+w+' '+h);
+  if(!paintDialog.open)paintDialog.showModal();
+  fitPaint();pickPen('t',a.length?'sel':'box');
 }
-$('fdir').onchange=e=>{dirFiles=[...e.target.files];e.target.value='';const f=afterPick;afterPick=null;if(f)f();};
-$('fdir').oncancel=()=>{afterPick=null;$('msg').textContent='保存をやめました';};
-// 見つからない画像の案内。フォルダに入れて画面に戻ると出直す
-out.addEventListener('error',e=>{if(e.target.tagName!=='IMG')return;let u=e.target.getAttribute('src');try{u=decodeURIComponent(u);}catch(x){}const d=document.createElement('div');d.className='noimg';d.textContent='画像が見つかりません: '+u.slice(0,200);e.target.replaceWith(d);},true);
-window.addEventListener('focus',()=>{if(out.querySelector('.noimg')&&!document.activeElement.closest('.ed'))draw();});
-$('savework').onclick=()=>withImages(got=>{
-  const c=document.documentElement.cloneNode(true),q=s=>c.querySelector(s);
-  q('#out').innerHTML='';q('#msg').textContent='';q('#state')?.remove();
-  const used={...Object.fromEntries(Object.entries(images).filter(([k])=>src.value.includes(']('+k+')'))),...got};
-  const s=document.createElement('script');s.type='application/json';s.id='state';
-  s.textContent=JSON.stringify({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text:src.value,images:used}).replace(/</g,'\\u003c');
-  q('#sample').before(s);
-  dl(fname()+'_編集用.html','<!doctype html>\n'+c.outerHTML,'text/html');
+function fitPaint(){if(!job)return;const r=$('pstage').getBoundingClientRect(),k=Math.min((r.width-32)/job.w,(r.height-32)/job.h,2);paintBox.style.width=job.w*k+'px';paintBox.style.height=job.h*k+'px';drawPaint();}
+addEventListener('resize',fitPaint);
+function pickPen(key,v){
+  pen[key]=v;const m=job.a[job.sel];
+  if(key==='t'){job.sel=-1;sayPaint(TIPS[v]);}
+  else if(m&&m.t!=='blur'){keepStep();if(key==='c')m.c=v;else m.s=penSize(m.t);}
+  drawPaint();
+}
+const keepStep=()=>{job.undo.push(JSON.stringify(job.a));};
+// ぼかし。元の文字を読み取れないように、ごく粗い色だけを残して塗る
+function drawBlur(){
+  const g=paintCanvas.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(job.img,0,0,job.w,job.h);
+  for(const m of job.a)if(m.t==='blur'&&m.w>=1&&m.h>=1){
+    const t=document.createElement('canvas');t.width=Math.max(1,Math.min(4,Math.floor(m.w/40)));t.height=Math.max(1,Math.min(3,Math.floor(m.h/40)));
+    const q=t.getContext('2d');q.imageSmoothingQuality='high';q.fillStyle='#fff';q.fillRect(0,0,t.width,t.height);q.drawImage(job.img,m.x,m.y,m.w,m.h,0,0,t.width,t.height);
+    g.fillStyle='#888';g.fillRect(m.x,m.y,m.w,m.h);g.drawImage(t,0,0,t.width,t.height,m.x,m.y,m.w,m.h);
+  }
+}
+function drawPaint(){
+  drawBlur();
+  const z=job.w/(paintBox.clientWidth||job.w),hit=m=>{const a=' stroke="transparent" stroke-width="'+Math.max(+m.s||0,18*z)+'"';
+    if(m.t==='box')return '<rect x="'+m.x+'" y="'+m.y+'" width="'+m.w+'" height="'+m.h+'" fill="none"'+a+' pointer-events="stroke"/>';
+    if(m.t==='arrow')return '<path d="M'+m.x+' '+m.y+'L'+m.x2+' '+m.y2+'"'+a+' pointer-events="stroke"/>';
+    if(m.t==='blur')return '<rect x="'+m.x+'" y="'+m.y+'" width="'+m.w+'" height="'+m.h+'" fill="transparent" stroke="#fff" stroke-width="'+1.5*z+'" stroke-dasharray="'+5*z+'" pointer-events="all"/>';
+    return '';};
+  const pts=m=>m.t==='arrow'?[['a',m.x,m.y],['b',m.x2,m.y2]]:m.t==='text'?[]:[['nw',m.x,m.y],['ne',m.x+m.w,m.y],['sw',m.x,m.y+m.h],['se',m.x+m.w,m.y+m.h]];
+  paintSvg.innerHTML=job.a.map((m,i)=>'<g data-i="'+i+'"'+(i===job.sel?' class="on"':'')+'>'+hit(m)+shape(m)+'</g>').join('');
+  const m=job.a[job.sel];
+  if(m){
+    let h='';
+    if(m.t==='text'){const b=paintSvg.querySelector('g.on text').getBBox();h='<rect x="'+(b.x-4*z)+'" y="'+b.y+'" width="'+(b.width+8*z)+'" height="'+b.height+'" fill="none" stroke="#36588f" stroke-width="'+1.5*z+'" stroke-dasharray="'+4*z+'" pointer-events="none"/>';}
+    paintSvg.insertAdjacentHTML('beforeend',h+pts(m).map(([k,x,y])=>'<circle data-h="'+k+'" cx="'+x+'" cy="'+y+'" r="'+7*z+'" fill="#fff" stroke="#36588f" stroke-width="'+2.5*z+'"/>').join(''));
+  }
+  paintSvg.classList.toggle('sel',pen.t==='sel');
+  for(const [id,k] of [['ptool','t'],['pcol','c'],['psize','s']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(pen[k])));
+  $('pundo').disabled=!job.undo.length;$('pdel').disabled=!m;$('pclear').disabled=$('pnext').disabled=!job.a.length;
+}
+$('ptool').onclick=e=>{const b=e.target.closest('button');if(b){endText();pickPen('t',b.dataset.t);}};
+$('pcol').onclick=e=>{const b=e.target.closest('button');if(b)pickPen('c',b.dataset.c);};
+$('psize').onclick=e=>{const b=e.target.closest('button');if(b)pickPen('s',+b.dataset.s);};
+const pointerXY=e=>{const r=paintSvg.getBoundingClientRect(),f=(v,m)=>+Math.max(0,Math.min(m,v)).toFixed(1);return [f((e.clientX-r.left)/r.width*job.w,job.w),f((e.clientY-r.top)/r.height*job.h,job.h)];};
+paintSvg.addEventListener('pointerdown',e=>{
+  if(e.button||!job)return;e.preventDefault();
+  if(textInput){endText();return;}
+  const [x,y]=pointerXY(e),g=e.target.closest('[data-i]'),i=g?+g.dataset.i:-1,hd=e.target.dataset.h;
+  if(hd)job.drag={k:'h',hd};
+  else if(i>=0&&(pen.t==='sel'||i===job.sel)){job.sel=i;job.drag={k:'m'};}
+  else if(pen.t==='sel'){job.sel=-1;drawPaint();return;}
+  else if(pen.t==='text'){job.sel=-1;drawPaint();startText(x,y,-1);return;}
+  else job.drag={k:'n'};
+  Object.assign(job.drag,{x,y,was:JSON.stringify(job.a),o:job.a[job.sel]&&{...job.a[job.sel]}});
+  paintSvg.setPointerCapture(e.pointerId);drawPaint();
 });
+paintSvg.addEventListener('pointermove',e=>{
+  const d=job&&job.drag;if(!d)return;const [x,y]=pointerXY(e);
+  if(d.k==='n'){
+    if(!d.made){if(Math.hypot(x-d.x,y-d.y)<6*job.w/paintBox.clientWidth)return;d.made=true;job.sel=job.a.push({t:pen.t,x:d.x,y:d.y,c:pen.c,s:penSize(pen.t)})-1;}
+    const m=job.a[job.sel];
+    if(m.t==='arrow'){m.x2=x;m.y2=y;}else setRect(m,d.x,d.y,x,y);
+  }else{
+    const m=job.a[job.sel],o=d.o,R=v=>+v.toFixed(1);d.made=true;
+    if(d.k==='m'){
+      const dx=x-d.x,dy=y-d.y;
+      if(m.t==='arrow'){m.x=R(o.x+dx);m.y=R(o.y+dy);m.x2=R(o.x2+dx);m.y2=R(o.y2+dy);}
+      else{m.x=R(Math.max(0,Math.min(job.w-(o.w||0),o.x+dx)));m.y=R(Math.max(0,Math.min(job.h-(o.h||o.s||0),o.y+dy)));}
+    }else if(m.t==='arrow'){if(d.hd==='a'){m.x=x;m.y=y;}else{m.x2=x;m.y2=y;}}
+    else setRect(m,d.hd.includes('w')?o.x+o.w:o.x,d.hd.includes('n')?o.y+o.h:o.y,x,y);
+  }
+  drawPaint();
+});
+function setRect(m,x,y,x2,y2){const R=v=>+v.toFixed(1);m.x=R(Math.min(x,x2));m.y=R(Math.min(y,y2));m.w=R(Math.abs(x2-x));m.h=R(Math.abs(y2-y));}
+const endDrag=()=>{const d=job&&job.drag;if(!d)return;job.drag=null;if(d.made&&d.was!==JSON.stringify(job.a))job.undo.push(d.was);drawPaint();};
+paintSvg.addEventListener('pointerup',endDrag);paintSvg.addEventListener('pointercancel',endDrag);
+paintSvg.addEventListener('dblclick',e=>{const g=e.target.closest('[data-i]'),i=g?+g.dataset.i:-1,m=job.a[i];if(m&&m.t==='text')startText(m.x,m.y,i);});
+function startText(x,y,i){
+  endText();
+  const t=document.createElement('input');t.id='ptext';t.placeholder='文字を入れて Enter';t.value=i>=0?job.a[i].v:'';
+  paintBox.append(t);const k=paintBox.clientWidth/job.w;t.style.left=Math.max(0,Math.min(x*k,paintBox.clientWidth-260))+'px';t.style.top=y*k+'px';
+  textInput={t,x,y,i};
+  t.onkeydown=e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();endText();}else if(e.key==='Escape'){e.preventDefault();t.value=i>=0?job.a[i].v:'';endText();}};
+  setTimeout(()=>t.focus());
+}
+function endText(){
+  if(!textInput)return;const {t,x,y,i}=textInput,v=t.value.trim();textInput=null;t.remove();
+  if(i>=0){if(v&&v!==job.a[i].v){keepStep();job.a[i].v=v;}}
+  else if(v){keepStep();job.sel=job.a.push({t:'text',x,y,v,c:pen.c,s:penSize('text')})-1;}
+  drawPaint();
+}
+function undoPaint(){endText();if(job.undo.length){job.a=JSON.parse(job.undo.pop());job.sel=-1;drawPaint();}}
+function deleteMark(){if(job.a[job.sel]){keepStep();job.a.splice(job.sel,1);job.sel=-1;drawPaint();}}
+$('pundo').onclick=undoPaint;$('pdel').onclick=deleteMark;
+$('pclear').onclick=()=>{endText();keepStep();job.a=[];job.sel=-1;drawPaint();};
+$('pcancel').onclick=()=>paintDialog.close();
+// キーボードで描き込む。真ん中に入れてから、矢印キーで動かす
+const MARK_NAMES={box:'枠',arrow:'矢印',text:'文字',blur:'ぼかし'};
+const sayMark=()=>{const m=job.a[job.sel];if(m)sayPaint(MARK_NAMES[m.t]+(m.t==='text'?'「'+m.v+'」':'')+' '+(job.sel+1)+' / '+job.a.length+'。矢印キーで動かします'+(m.t==='text'?'':'。Shift + 矢印キーで大きさを変えます'));};
+$('padd').onclick=()=>{
+  endText();const {w,h}=job,t=pen.t==='sel'?'box':pen.t;
+  if(t==='text'){startText(w/2,h/2,-1);return;}
+  keepStep();
+  job.sel=job.a.push({t,c:pen.c,s:penSize(t),...(t==='arrow'?{x:w*.4,y:h*.6,x2:w*.5,y2:h*.5}:{x:w*.35,y:h*.4,w:w*.3,h:h*.2})})-1;
+  drawPaint();sayMark();
+};
+$('pnext').onclick=()=>{endText();job.sel=(job.sel+1)%job.a.length;drawPaint();sayMark();};
+function nudge(m,dx,dy,resize){
+  const R=v=>+v.toFixed(1),clamp=(v,max)=>R(Math.max(0,Math.min(max,v)));
+  if(resize){if(m.t==='arrow'){m.x2=clamp(m.x2+dx,job.w);m.y2=clamp(m.y2+dy,job.h);}else if(m.t!=='text'){m.w=R(Math.max(6,Math.min(job.w-m.x,m.w+dx)));m.h=R(Math.max(6,Math.min(job.h-m.y,m.h+dy)));}return;}
+  if(m.t==='arrow'){m.x=R(m.x+dx);m.y=R(m.y+dy);m.x2=R(m.x2+dx);m.y2=R(m.y2+dy);}
+  else{m.x=clamp(m.x+dx,job.w-(m.w||0));m.y=clamp(m.y+dy,job.h-(m.h||m.s||0));}
+}
+paintDialog.addEventListener('keydown',e=>{
+  const arrow={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],m=job&&job.a[job.sel];
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteMark();}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoPaint();}
+  else if(arrow&&m&&!job.drag){e.preventDefault();const step=Math.max(1,job.w/100);if(!e.repeat)keepStep();nudge(m,arrow[0]*step,arrow[1]*step,e.shiftKey);drawPaint();}
+});
+paintDialog.addEventListener('cancel',e=>{if(e.target===paintDialog&&job&&job.start!==JSON.stringify(job.a)){e.preventDefault();job.sel=-1;drawPaint();sayPaint('描き込みを残すなら「完了」、捨てるなら「やめる」を押します');}});
+paintDialog.addEventListener('close',()=>{job=null;if(textInput){textInput.t.remove();textInput=null;}paintSvg.innerHTML='';paintCanvas.width=paintCanvas.height=1;});
+$('pdone').onclick=async()=>{
+  endText();
+  const {u:ref,w,h,a,at,start}=job,keep=a.filter(m=>m.t!=='blur');
+  if(start===JSON.stringify(a)){paintDialog.close();return;}
+  let burned=marks[ref]&&marks[ref].b||0,blurred=null; // b: ぼかしを画像に入れた回数
+  if(keep.length<a.length){
+    sayPaint('ぼかしを画像に入れています');$('pdone').disabled=$('pcancel').disabled=true;
+    try{blurred=await light(await new Promise((ok,ng)=>paintCanvas.toBlob(x=>x?ok(x):ng(Error('empty')),'image/png')));burned++;}
+    catch(e){sayPaint('images フォルダの画像にはぼかしを入れられません。同じ画像を「画像を追加」で入れると使えます');return;}
+    finally{$('pdone').disabled=$('pcancel').disabled=false;}
+  }
+  newStep();
+  if(blurred)setImage(ref,blurred);
+  if(keep.length||burned)marks[ref]={w,h,a:keep,...(burned?{b:burned}:{})};else delete marks[ref];
+  paintDialog.close();draw();newStep();
+  const back=[...out.querySelectorAll('.mk')].filter(b=>b.dataset.u===ref)[Math.max(0,at)];if(back)back.focus({preventScroll:true});
+  say('描き込みを入れました');
+};
+
+// ───── 保存 ─────
+function download(name,body,type,note=''){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);say(name+' を保存しました'+note);}
+const fileName=()=>cur.title.replace(/[\\/:*?"<>|]/g,'_');
+const workName=()=>fileName()+'_編集用.html';
+$('savemd').onclick=()=>download(fileName()+'.md',src.value,'text/markdown');
+
+// images フォルダの画像。選んだフォルダと、軽くした結果を覚えておき、次の保存で使い回す
+let folder=null; // {find:名前からファイルを探す関数, done:名前 → {size,time,image}}
+let askFolder=false; // 「フォルダを選び直す」が押された
+const without=new Set(); // 「このまま保存する」と答えた、見つからない画像
+const FOLDER_KEY='images:'+HERE.replace(/[^\/]*$/,'');
+// フォルダの中の1つ。大文字と小文字の違いは気にしない
+async function childOf(dir,name,kind){
+  const get=n=>kind==='directory'?dir.getDirectoryHandle(n):dir.getFileHandle(n);
+  try{return await get(name);}catch(e){if(e.name!=='NotFoundError')throw e;}
+  for await(const [n,h] of dir)if(h.kind===kind&&n.toLowerCase()===name.toLowerCase())return h;
+  return null;
+}
+async function fileAt(dir,parts){
+  try{
+    for(const p of parts.slice(0,-1))if(!(dir=await childOf(dir,p,'directory')))return null;
+    const h=await childOf(dir,parts.at(-1),'file');return h&&await h.getFile();
+  }catch(e){return null;}
+}
+// 選んだのが images の1つ上、images そのもの、もっと上のどれでも見つける
+async function findInDirectory(dir,ref){
+  const parts=imgPath(ref).split('/').filter(Boolean),hit=await fileAt(dir,parts)||parts.length>1&&await fileAt(dir,parts.slice(1));
+  if(hit)return hit;
+  for await(const [,h] of dir)if(h.kind==='directory'){const f=await fileAt(h,parts);if(f)return f;}
+  return null;
+}
+// フォルダを選ぶ画面がないブラウザ用。ファイルの一覧から探す
+function findInList(files,ref){
+  const path=imgPath(ref).toLowerCase(),tail=path.replace(/^[^\/]+\//,''),rel=x=>x.webkitRelativePath.toLowerCase();
+  return files.find(x=>rel(x)===path||rel(x).endsWith('/'+path))||files.find(x=>rel(x).split('/').slice(1).join('/')===tail);
+}
+const pickList=()=>new Promise(ok=>{const i=$('fdir');i.onchange=()=>{const f=[...i.files];i.value='';ok(f);};i.oncancel=()=>ok(null);i.click();});
+// 画像が入っているフォルダを選んでもらう。やめたら null、画像を入れずに保存するときは 'none'
+async function chooseFolder(){
+  let known=null;try{known=window.showDirectoryPicker&&await dbGet(FOLDER_KEY)||null;}catch(e){}
+  const read={mode:'read'},use=dir=>({find:ref=>findInDirectory(dir,ref),done:new Map()});
+  try{if(known&&!askFolder&&await known.queryPermission(read)==='granted')return use(known);}catch(e){known=null;}
+  const how=await ask('文章で使っている画像を、保存するファイルの中に入れます。画像が入っているフォルダ（images）を選んでください。外部には送信しません。'+(window.showDirectoryPicker?'\n\nブラウザにファイルの表示の許可を聞かれたら、「許可」を押します。':''),[['やめる',null],['画像を入れずに保存する','none'],...(known?[['前と同じ「'+known.name+'」を使う','known',!askFolder]]:[]),['フォルダを選ぶ','pick',!known||askFolder]]);
+  if(!how||how==='none')return how;
+  if(how==='known')return await known.requestPermission(read)==='granted'?use(known):null;
+  if(!window.showDirectoryPicker){const files=await pickList();return files&&{find:async ref=>findInList(files,ref),done:new Map()};}
+  let start=known;try{start=start||await dbGet(DIR_KEY)||await dbGet('dir:last');}catch(e){}
+  try{const dir=await showDirectoryPicker({...read,...(start?{startIn:start}:{})});dbPut(FOLDER_KEY,dir).catch(()=>{});return use(dir);}
+  catch(e){if(e.name==='AbortError')return null;throw e;}
+}
+// 保存するファイルに入れる、images フォルダの画像を集める。やめたときは null。入れられなかった画像の名前は、結果の missing に入れる
+async function folderImages(){
+  const need=[...cur.refs].filter(r=>!images.has(r)&&!isOutside(r)&&safe(r)!=='#');
+  while(true){
+    const got=new Map(),missing=[];got.missing=missing;
+    if(!need.length)return got;
+    if(!folder){
+      let f;try{f=await chooseFolder();}catch(e){say('フォルダを開けませんでした: '+e.message);return null;}
+      if(!f){say('保存をやめました');return null;}
+      if(f==='none'){missing.push(...need);return got;}
+      folder=f;askFolder=false;
+    }
+    for(const [i,ref] of need.entries()){
+      say('画像をファイルに入れる準備をしています '+(i+1)+' / '+need.length);
+      try{
+        const file=await folder.find(ref);let hit=folder.done.get(ref);
+        if(!file)throw 0;
+        await file.slice(0,1).arrayBuffer(); // 選んだあとに入れ替わって読めなくなったファイルは、見つからない扱いにする
+        if(!hit||hit.size!==file.size||hit.time!==file.lastModified)folder.done.set(ref,hit={size:file.size,time:file.lastModified,image:await light(file)});
+        got.set(ref,hit.image);without.delete(ref);
+      }catch(e){missing.push(ref);}
+    }
+    // 1枚も見つからないときは、違うフォルダかもしれないので毎回聞く
+    if(!missing.length||got.size&&missing.every(x=>without.has(x)))return got;
+    say('');
+    const how=await ask('見つからない画像が'+missing.length+'枚あります。\n'+missing.slice(0,8).join('\n')+(missing.length>8?'\nほか'+(missing.length-8)+'枚':'')+'\n\nこのまま保存すると、見つからない画像のほかは全部入ります。',[['やめる',null],['フォルダを選び直す','again'],['このまま保存する','go',true]]);
+    if(!how){say('保存をやめました');return null;}
+    if(how==='go'){missing.forEach(x=>without.add(x));return got;}
+    folder=null;askFolder=true;
+  }
+}
+const lackNote=extra=>extra.missing.length?'（入っていない画像: '+extra.missing.slice(0,3).join('、')+(extra.missing.length>3?' ほか'+(extra.missing.length-3)+'枚':'')+'）':'';
+// 保存するファイルを作る。先頭に番号だけを書いておき、上書きの前の確認で全体を読まなくて済むようにする
+async function build(extra){
+  const id=newId(),text=src.value,markJson=markText(),used=new Map([...cur.refs].map(r=>[r,images.get(r)||extra.get(r)]).filter(x=>x[1])),docId=target.docId,base={text,marks:markJson,images};
+  const c=shell.cloneNode(true),s=document.createElement('script');
+  c.querySelector('title').textContent=cur.title;
+  s.type='application/json';s.id='state';s.textContent=JSON.stringify({id,doc:docId,text,marks:JSON.parse(markJson)}).replace(/</g,'\\u003c');
+  const at=document.createComment('images');c.querySelector('#sample').before(s,at);
+  const html=c.outerHTML,cut=html.indexOf('<!--images-->',html.indexOf('id="state"')),parts=['<!doctype html>\n<!--'+APP.id+' '+docId+' '+id+'-->\n'+html.slice(0,cut)];
+  for(const [name,m] of used)parts.push('<script type="text/plain" class="image" data-type="'+esc(imageType(m))+'" data-name="'+esc(name)+'">',await imageBase64(m),'<\/script>\n');
+  parts.push(html.slice(cut+13));
+  return {id,base,blob:new Blob(parts,{type:'text/html'})};
+}
+async function saveWork(){const extra=await folderImages();if(extra)download(workName(),(await build(extra)).blob,'text/html',lackNote(extra));}
+$('savework').onclick=saveWork;
+
+// ファイルに入っている手順書の番号 {doc,id}。空なら {empty:true}、手順書でなければ null
+async function versionOf(handle){
+  const f=await handle.getFile();if(!f.size)return {empty:true};
+  const m=(await f.slice(0,300).text()).match(/<!--(?:tejun|teian) (\w+) (\w+)-->/);if(m)return {doc:m[1],id:m[2]};
+  try{const s=JSON.parse(new DOMParser().parseFromString(await f.text(),'text/html').getElementById('state').textContent);return {doc:s.doc||s.id,id:s.id};}catch(e){return null;} // 前の版で保存したファイル
+}
+// ファイルを選ぶ画面を開く場所。同じフォルダで前に保存したファイル、なければ最後に保存したファイルの場所にする
+const DIR_KEY='dir:'+HERE.replace(/[^\/]*$/,'');
+async function pickerOptions(){
+  const types=[{description:APP.name,accept:{'text/html':['.html']}}];
+  try{const h=target.own&&await dbGet(DIR_KEY)||await dbGet('dir:last');return h?{startIn:h,types}:{types};}catch(e){return {types};}
+}
+const openName=()=>{try{return decodeURIComponent(location.pathname.split('/').pop());}catch(e){return '';}};
+const openPath=()=>{try{return decodeURIComponent(location.protocol==='file:'?(location.host?'//'+location.host:'')+location.pathname.replace(/^\/(?=[A-Za-z]:)/,''):openName());}catch(e){return '';}};
+const CANCEL=[['やめる',null,true]];
+async function allowWrite(h){
+  const w={mode:'readwrite'};if(await h.queryPermission(w)==='granted')return true;
+  return await needClick('ファイルに書き込む許可を、ブラウザに出します。','続ける')&&await h.requestPermission(w)==='granted';
+}
+// いま開いているファイルを選んでもらう
+async function pickOpenFile(){
+  say('いま開いているファイルを選んでください: '+openPath());
+  const [h]=await showOpenFilePicker(await pickerOptions());
+  if(h.name!==openName()&&await ask('選んだファイルは「'+h.name+'」です。いま開いているのは「'+openName()+'」なので、別の'+APP.name+'を上書きするかもしれません。',[...CANCEL,['「'+h.name+'」に上書きする',true]])!==true)return null;
+  return h;
+}
+// 上書きしてよいかを確かめる。確認が済んだ版の番号を返す（やめたら undefined）
+async function confirmVersion(t,h,accepted){
+  const v=await versionOf(h);
+  if(t.own&&(!v||v.doc!==t.docId)){t.file=null;say('選んだファイルは、いま開いている'+APP.name+'と違います');return undefined;}
+  const id=v?v.id||'':'?';
+  if(id===''||id===t.baseId||id===accepted)return id;
+  const text=v&&v.doc===t.docId?'このファイルは、開いたあとに別の画面か別の人が保存しています。上書きすると、その変更は消えます。':'「'+h.name+'」には、別の'+(v?APP.name:'内容')+'が入っています。上書きすると、その内容は消えます。';
+  if(await ask(text,[...CANCEL,['いまの内容で上書きする',true]])===true)return id;
+  say('保存をやめました');return undefined;
+}
+async function writeFile(t,h,extra,accepted){
+  // 同じパソコンの別のタブとは順番に書く
+  const turn=work=>navigator.locks?navigator.locks.request(APP.id+'-save:'+t.docId,work):work();
+  return turn(async()=>{
+    const made=await build(extra);
+    accepted=await confirmVersion(t,h,accepted);if(accepted===undefined)return false;
+    const w=await h.createWritable();
+    try{
+      await w.write(made.blob);
+      if(await confirmVersion(t,h,accepted)===undefined){await w.abort();return false;} // 書き終える直前にもう一度
+    }catch(e){try{await w.abort();}catch(x){}throw e;}
+    await w.close();
+    const v=await versionOf(h);
+    t.file=h;
+    if(!v||v.id!==made.id){say('ほかの人が同時に保存したので、あなたの内容は入っていません。書きかけは残っています。もう一度「上書き保存」を押すと確認できます');return false;}
+    t.baseId=made.id;t.base=made.base;if(t.own){state.id=made.id;ownBase=made.base;}
+    dbPut('dir:last',h).catch(()=>{});if(t.own)dbPut(DIR_KEY,h).catch(()=>{});
+    if(target===t&&!viewing)refresh();else if(target===t)saveDraft();
+    if(t.own||t.hasDraft)queueImages(()=>dbPut(fileKey(t),h));
+    return true;
+  });
+}
+let saving=false;
+async function overwrite(){
+  if(saving)return;saving=true;
+  const t=target;
+  try{
+    if(!window.showSaveFilePicker){const extra=await folderImages();if(extra){download(workName(),(await build(extra)).blob,'text/html');say('このブラウザでは上書きできないので、新しいファイルで保存しました'+lackNote(extra));}return;}
+    let h=t.file,extra=null,accepted;
+    if(!h&&!t.own){ // 名前を付けて保存。いまあるファイルを選ぶと、その時点でブラウザが中身を空にするので、画像の準備を先に済ませる
+      extra=await folderImages();if(!extra)return;
+      if(!await needClick('画像の準備ができました。保存する場所を選びます。','保存する場所を選ぶ')){say('保存をやめました');return;}
+      h=await showSaveFilePicker({...await pickerOptions(),suggestedName:workName()});
+    }else if(!h)h=await pickOpenFile();
+    if(!h||!await allowWrite(h)){say('保存をやめました');return;}
+    if(!extra){
+      accepted=await confirmVersion(t,h);if(accepted===undefined)return;
+      extra=await folderImages();if(!extra)return;
+    }
+    if(target!==t){say('別の文章に切り替わったので、保存をやめました');return;}
+    say('保存しています');
+    if(await writeFile(t,h,extra,accepted))say(h.name+' に上書き保存しました'+lackNote(extra));
+  }catch(e){
+    if(e.name==='NotFoundError')t.file=null;
+    say(e.name==='AbortError'?'保存をやめました':e.name==='NotFoundError'?'ファイルが見つかりません。もう一度押すと選び直せます':/^(SecurityError|NotAllowedError)$/.test(e.name)?'もう一度「上書き保存」を押してください':'保存できませんでした: '+e.message);
+  }finally{saving=false;}
+}
+$('over').onclick=overwrite;
+if(state)dbGet('file:'+HERE).then(h=>{if(h&&target.own&&!target.file)target.file=h;}).catch(()=>{});
+
+// 完成版。見るだけのHTMLを作る（中身の形は、テンプレートごとの finalPage で決める）
+const finalScripts=r=>[r.html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'',
+  r.html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':''];
+$('save').onclick=async()=>{
+  const extra=await folderImages();if(!extra)return;
+  const pictures=[],src64=ref=>{const m=images.get(ref)||extra.get(ref);return m?'\u0001'+(pictures.push(m)-1)+'\u0001':screenSrc(ref);};
+  const r=render(src.value.replace(/\u0001/g,''),{final:true,src:src64,missing:new Set(extra.missing)});
+  const parts=finalPage(r).split(/\u0001(\d+)\u0001/);
+  for(let i=1;i<parts.length;i+=2){const m=pictures[+parts[i]];parts[i]='data:'+esc(imageType(m))+';base64,'+await imageBase64(m);}
+  download(fileName()+'.html',new Blob(parts),'text/html',lackNote(extra));
+};
+
+// ───── 使い方と「ファイル」の一覧 ─────
+const help=$('help'),menu=$('menu');
+$('how').onclick=()=>{help.showModal();help.scrollTop=0;};
+$('helpx').onclick=()=>help.close();
+help.onclick=e=>{if(e.target===help)help.close();};
+document.addEventListener('click',e=>{if(menu.open&&!e.target.closest('#menu summary'))menu.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();}});
+
+// ───── 起動 ─────
+src.value=state?state.text:SAMPLE;
+setMode(viewing);
+target.base.marks=markText();
+(async()=>{
+  if(!state){
+    holdSlot(target);const first=target,text=src.value;
+    await importOldDraft();
+    const drafts=await findDrafts(NEW_GROUP);
+    if(drafts.length&&target===first&&src.value===text){await openDraft(drafts[0]);past.length=0;say('前の書きかけを開きました'+(drafts.length>1?'。ほかにも'+(drafts.length-1)+'つあります（「ファイル」→「書きかけを開く」）':''));}
+    return;
+  }
+  const mine=await findDrafts(ownGroup()),other=await findDrafts(NEW_GROUP);
+  if(opened)return;
+  if(mine.length)say(mine.some(d=>d.baseId!==state.id)?'書きかけのあとに、このファイルが保存されています（「編集する」で書きかけを選べます）':'書きかけがあります（「編集する」で続きを開けます）');
+  else if(other.length)say('この画面で書いた、別の'+APP.name+'の書きかけがあります（「編集する」→「ファイル」→「書きかけを開く」）');
+})();
+
+// ───── 部品を入れる ─────
+const PARTS={数字:':::数字\n00% | 何の数字か | 補足\n00時間 | 何の数字か | 補足\n:::',カード:':::カード\n見出し | 説明\n見出し | 説明\n見出し | 説明\n:::',比較:':::比較\n項目 | いま | 導入後\n項目名 | いまの状態 | 導入後の状態\n:::',流れ:':::流れ\n時期 | やること | 補足\n時期 | やること | 補足\n時期 | やること | 補足\n:::',お願い:':::お願い\nお願いしたいこと | 補足\n:::',大きな一文:'> **強調したい言葉** を入れた一文'};
+$('part').onchange=e=>{
+  const name=e.target.value,v=src.value,k=v.indexOf('\n',src.selectionEnd),at=k<0?v.length:k;e.target.value='';if(!name)return;
+  newStep();src.setRangeText('\n\n'+PARTS[name]+'\n',at,at,'end');typedInText=false;draw();newStep();src.focus();say(name+' を入れました');
+};
 $('print').onclick=()=>print();
-$('save').onclick=()=>withImages(got=>{
-  embed=got;const html=render(src.value).html;embed={};
-  dl(fname()+'.html','<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cur.title)+'</title><style>'+$('docstyle').textContent+'</style></head><body><article class="doc">'+html+'</article>'+(/class="copy"|<img /.test(html)?'<script>'+(html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'')+(html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':'')+'<\/script>':'')+'</body></html>','text/html');
-});
 </script>
 </body>
 </html>

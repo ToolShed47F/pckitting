@@ -1,0 +1,6 @@
+.copy{font:inherit;font-size:12px;line-height:1.4;min-width:5.6em;margin-left:6px;padding:3px 8px;border:1px solid var(--link);border-radius:4px;background:var(--bg);color:var(--head);cursor:pointer;vertical-align:middle}
+.copy:hover{background:var(--tint)}
+.copy:focus-visible,.ext:focus-visible,.doc a:focus-visible,#side a:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.code{position:relative}
+.code .copy{position:absolute;top:10px;right:10px;margin:0}
+.doc .code pre{padding-right:104px}

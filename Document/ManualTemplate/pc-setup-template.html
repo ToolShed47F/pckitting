@@ -63,6 +63,7 @@ dialog.big::backdrop{background:rgba(12,20,36,.88)}
 dialog.big img{display:block;background:#fff;border-radius:4px}
 dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15px;line-height:1.5}
 .doc figcaption{font-size:14px;color:var(--sub);margin-top:4px}
+.noimg{display:block;padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
 .doc a{color:var(--link)}
 .toc{margin:32px 0 0;padding:18px 24px;border:1px solid var(--line);border-radius:6px}
 .toc b{display:block;color:var(--head);margin-bottom:4px}
@@ -75,6 +76,8 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 .heads b{display:block;color:var(--head);margin-bottom:4px}
 .doc .heads ul{list-style:none;margin:0;padding:0}
 .doc .heads li{display:flex;align-items:flex-start;margin:0}
+.doc .heads .grp{margin:10px 0 2px;color:var(--head);font-weight:700}
+.doc .heads .grp:first-child{margin-top:0}
 .heads label{flex:none;padding:8px 10px 6px 0;line-height:0;cursor:pointer}
 .heads input{width:18px;height:18px;margin:0;accent-color:var(--link);cursor:pointer}
 .heads a{flex:1;display:flex;gap:.7em;padding:2px 0;color:var(--ink);text-decoration:none}
@@ -92,8 +95,8 @@ dialog.big p{margin:0;padding-top:8px;color:#fff;text-align:center;font-size:15p
 @media print{.copy{display:none}.toc,.heads,.code{break-inside:avoid}.doc .code pre{padding-right:16px}@page{size:A4;margin:14mm}body{font-size:11pt}.doc{max-width:none;padding:0}.doc header{padding:28px}.doc .meta{padding:12px 28px}.doc main{padding:0}.doc h2,.step h3,.doc h4{break-after:avoid}.step,.note,.doc figure,.doc tr{break-inside:avoid}.doc pre{white-space:pre-wrap}}
 </style>
 <style id="appstyle">
-:root{--page:#dfe5ee;--field:#f8fafc}
 @media screen{:root[data-theme=dark]{color-scheme:dark;--navy:#234070;--navy2:#36588f;--head:#b3cbf3;--link:#93b6ec;--bg:#1a212c;--page:#10151d;--field:#151b25;--tint:#263246;--line:#3d4a60;--ink:#e3e8f0;--sub:#a9b5c7;--warn:#f2ab83;--warnbg:#3b2b21;--focus:#7fa0d6}}
+:root{--page:#dfe5ee;--field:#f8fafc}
 body{background:var(--page);display:flex;flex-direction:column;height:100vh}
 .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 6px;padding:4px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar button,.bar summary{font:inherit;font-size:13px;line-height:1.4;padding:5px 11px;border:1px solid var(--head);border-radius:6px;background:var(--bg);color:var(--head);cursor:pointer;white-space:nowrap}
@@ -184,7 +187,6 @@ body{background:var(--page);display:flex;flex-direction:column;height:100vh}
 #side a:hover{background:var(--tint)}
 #side a.on{background:var(--navy);color:#fff}
 #side a.on span{color:#fff}
-.noimg{display:block;padding:20px;border:2px dashed #c98a63;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
 .ed{border-radius:3px;cursor:text}
 .ed:hover{background:rgba(127,160,214,.28)}
 .ed:focus{outline:2px solid var(--focus);outline-offset:2px}
@@ -287,7 +289,7 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <div id="pstage"><div id="pbox"><canvas id="pcv"></canvas><svg id="psv"></svg></div></div>
 </dialog>
 <div class="work">
-<textarea id="src" spellcheck="false" aria-label="手順書のテキスト"></textarea>
+<textarea id="src" spellcheck="false" aria-label="テキスト"></textarea>
 <nav id="side" aria-label="目次"></nav>
 <div class="view"><article class="doc" id="out"></article></div>
 </div>
@@ -364,6 +366,24 @@ if(wantDark())document.documentElement.dataset.theme='dark';
 <script>
 const $=id=>document.getElementById(id),src=$('src'),out=$('out');
 
+// 手順書だけの設定。ほかの部品は common の中
+const APP={id:'tejun',name:'手順書',steps:true};
+
+// 3つのテンプレートで使う、文字の部品
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 文中のURLの終わりを決める。対になっていない ) と文末の記号は含めない
+function urlEnd(m){
+  m=m.replace(/&(quot|lt|gt);.*$/,'');
+  let open=0;for(let i=0;i<m.length;i++){if(m[i]==='(')open++;else if(m[i]===')'&&--open<0){m=m.slice(0,i);break;}}
+  return m.replace(/[.,:!?]+$/,'');
+}
+// UTF-8 / UTF-16 / Shift_JIS のテキストを読む
+async function readText(f){
+  const d=new Uint8Array(await f.arrayBuffer()),as=(c,o)=>new TextDecoder(c,o).decode(d);
+  if(d[0]===0xff&&d[1]===0xfe)return as('utf-16le');
+  if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
+  try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
+}
 // ───── 起動時に、保存したファイルの中身を取り出す ─────
 // 画像は名前ごとの <script class="image"> に base64 のまま入っている。画面に出すときに1枚ずつ変換する
 const SAMPLE=$('sample').textContent;
@@ -375,7 +395,6 @@ const shell=document.documentElement.cloneNode(true); // 保存するファイ�
 shell.removeAttribute('data-theme');
 
 // ───── 小さな道具 ─────
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const unesc=s=>s.replace(/&(amp|lt|gt|quot);/g,(_,n)=>({amp:'&',lt:'<',gt:'>',quot:'"'}[n]));
 const safe=u=>/^[\s\x00-\x1f]*(javascript|vbscript|data):/i.test(u)?'#':u;
 const say=t=>{$('msg').textContent=t;};
@@ -418,13 +437,6 @@ function zoomImage(e){
   document.body.append(d);d.showModal();
 }
 document.addEventListener('click',zoomImage);document.addEventListener('keydown',zoomImage);
-// 「ダーク」ボタン（印刷は明るいまま）
-function themeButton(b){
-  const root=document.documentElement,set=d=>{if(d)root.dataset.theme='dark';else delete root.dataset.theme;b.setAttribute('aria-pressed',d);};
-  b.onclick=()=>{const d=root.dataset.theme!=='dark';set(d);try{localStorage.setItem('tejun-theme',d?'dark':'light')}catch(e){}};
-  osDark.addEventListener('change',()=>set(wantDark()));set(wantDark());
-}
-themeButton($('dark'));
 // 左の目次の色付けとクリック
 function sideNav(side,view,out){
   let marking=0,clicked='';
@@ -493,6 +505,13 @@ function markSvg(ref){const k=marks[ref];return k&&k.a.length?'<svg class="mark"
 // 読み上げ用の説明。描き込んだ文字も入れる
 function imageLabel(ref,alt){const k=marks[ref],t=k?k.a.filter(m=>m.t==='text').map(m=>m.v):[];return (alt||'画像')+(t.length?'（画像に書いた文字: '+t.join('、')+'）':'')+'。押すと拡大';}
 
+// 「ダーク」ボタン（印刷は明るいまま）
+function themeButton(b){
+  const root=document.documentElement,set=d=>{if(d)root.dataset.theme='dark';else delete root.dataset.theme;b.setAttribute('aria-pressed',d);};
+  b.onclick=()=>{const d=root.dataset.theme!=='dark';set(d);try{localStorage.setItem('tejun-theme',d?'dark':'light')}catch(e){}};
+  osDark.addEventListener('change',()=>set(wantDark()));set(wantDark());
+}
+themeButton($('dark'));
 // ───── テキストを読み取る ─────
 // field: 元のテキストの 行・位置・長さ と、表示する文字。右側で直したときに、同じ場所へ書き戻す
 const field=(line,col,len,text,kind)=>({line,col,len,text,kind});
@@ -532,13 +551,13 @@ function parseDoc(source){
   const tail=(line,text,kind)=>field(line,lines[line].length-text.length,text.length,text,kind); // 行の終わりまでの文字
   const isOn=v=>!/^(なし|無し|off|no)?$/i.test(v.trim());
   // 手順の見出し。先頭の [x] は、冒頭のチェックリストのチェック
-  const stepHead=(line,text)=>{const c=text.match(/^\[([ xX])\]\s+(.+)$/);return {type:'step',line,checked:!!c&&c[1]!==' ',field:tail(line,c?c[2]:text,'heading')};};
+  const stepHead=(line,text)=>{const c=text.match(/^\[([ xX])\]\s+(.+)$/);return APP.steps?{type:'step',line,checked:!!c&&c[1]!==' ',field:tail(line,c?c[2]:text,'heading')}:{type:'step',line,field:tail(line,text,'heading')};};
   const front=frontMatter(lines);
   if(front){
     for(let k=front.start+1;k<front.end;k++){
       const m=lines[k].match(META);if(!m)continue;
       const name=m[2].trim();
-      if(name==='目次')toc=isOn(m[3]);else if(name==='手順チェック')heads=isOn(m[3]);else meta.push([field(k,m[1].length,name.length,name,'metaKey'),tail(k,m[3],'text')]);
+      if(name==='目次')toc=isOn(m[3]);else if(APP.steps&&name==='手順チェック')heads=isOn(m[3]);else meta.push([field(k,m[1].length,name.length,name,'metaKey'),tail(k,m[3],'text')]);
     }
     i=front.end+1;
   }
@@ -555,6 +574,7 @@ function parseDoc(source){
   while(i<lines.length){
     const l=lines[i];let m;
     if(!l.trim())i++;
+    else if(m=APP.readBlock?.(lines,i)){if(m.block)blocks.push(m.block);i=m.next;} // テンプレートごとの部品
     else if(HR.test(l)){blocks.push({type:'hr'});i++;}
     else if(m=l.match(/^#{4,6}\s+(.+)/)){blocks.push({type:'h4',field:tail(i,m[1],'heading')});i++;}
     else if(/^\s*```/.test(l)){
@@ -581,18 +601,13 @@ function parseDoc(source){
     }
     else if(m=imageLine(l)){blocks.push({type:'image',alt:m[1],ref:m[2],caption:field(i,l.indexOf('[')+1,m[1].length,m[1],'caption')});i++;}
     else if(listItem(l))blocks.push(readList());
-    else{const rows=[tail(i,l,'text')];i++;while(i<lines.length&&lines[i].trim()&&!BLOCK_START.test(lines[i])){rows.push(tail(i,lines[i],'text'));i++;}blocks.push({type:'para',rows});}
+    else{const rows=[tail(i,l,'text')];i++;while(i<lines.length&&lines[i].trim()&&!BLOCK_START.test(lines[i])&&!APP.startsBlock?.(lines[i])){rows.push(tail(i,lines[i],'text'));i++;}blocks.push({type:'para',rows});}
   }
   return {title,meta,toc,heads,blocks};
 }
 
 // ───── HTMLにする ─────
 // look: どう出すか。{edit:右側で直せるようにする, final:完成版, src:画像の場所を返す関数, refs:使った画像の名前}
-function urlEnd(m){ // 文中のURLの終わりを決める。対になっていない ) と文末の記号は含めない
-  m=m.replace(/&(quot|lt|gt);.*$/,'');
-  let open=0;for(let i=0;i<m.length;i++){if(m[i]==='(')open++;else if(m[i]===')'&&--open<0){m=m.slice(0,i);break;}}
-  return m.replace(/[.,:!?]+$/,'');
-}
 const boldHtml=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
 // 行の中の書き方。変換し終わった部分は \0番号\0 に置き換えて、二重に変換しない
 function inlineHtml(text,look){
@@ -615,7 +630,7 @@ function pictureHtml(ref,alt,look){
   const url=look.src(ref);
   return '<span class="pic"><img tabindex="0" role="button" data-u="'+esc(ref)+'"'+(url?' src="'+url+'"':'')+' alt="'+esc(alt)+'" aria-label="'+esc(imageLabel(ref,alt))+'">'+markSvg(ref)+(look.edit?'<button type="button" class="mk" data-u="'+esc(ref)+'">描き込む</button>':'')+'</span>';
 }
-// 右側で直せる場所の種類。raw:書き方を変換しない / required:空にできない / clean:書き戻す前の置き換え
+// 右側で直せる場所の種類。raw:書き方を変換しない / required:空にできない / clean:書き戻す前の置き換え / show:出すときの飾り
 const KINDS={
   text:{name:'文章'},
   heading:{name:'見出し',required:true},
@@ -625,7 +640,8 @@ const KINDS={
   caption:{name:'画像の説明',raw:true,clean:s=>s.replace(/[\[\]]/g,'')},
 };
 function fieldHtml(f,look){
-  const kind=KINDS[f.kind],html=kind.raw?esc(f.text):inlineHtml(f.text,look);
+  const kind=KINDS[f.kind];let html=kind.raw?esc(f.text):inlineHtml(f.text,look);
+  if(kind.show)html=kind.show(html);
   if(!look.edit)return html;
   return '<span class="ed" contenteditable="true" role="textbox" aria-label="'+kind.name+'" spellcheck="false" data-line="'+f.line+'" data-col="'+f.col+'" data-len="'+f.len+'" data-kind="'+f.kind+'">'+html.replace(/class="copy"/g,'class="copy" contenteditable="false"')+'</span>';
 }
@@ -638,7 +654,8 @@ function listHtml(b,look){
   }).join('')+(b.list==='number'?'</ol>':'</ul>');
 }
 function blockHtml(b,look){
-  const one=f=>fieldHtml(f,look),lines=rows=>rows.map(one).join('<br>');
+  const one=f=>fieldHtml(f,look),lines=rows=>rows.map(one).join('<br>'),own=APP.blockHtml?.(b,look);
+  if(own!==undefined)return own;
   switch(b.type){
     case 'hr':return '<hr>';
     case 'h4':return '<h4>'+one(b.field)+'</h4>';
@@ -653,6 +670,7 @@ function blockHtml(b,look){
     default:return '<p>'+lines(b.rows)+'</p>';
   }
 }
+const titleText=doc=>doc.title?doc.title.text.replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1'):APP.name;
 // 冒頭のチェックリストの1行
 function headCheck(b,id,no,look){
   const t=tocText(b.field,look);
@@ -661,22 +679,31 @@ function headCheck(b,id,no,look){
 // 手順書全体。list は左の目次、refs は使っている画像の名前
 function render(source,look={}){
   look={src:screenSrc,refs:new Set(),...look};
-  const doc=parseDoc(source),toc=[],heads=[],lead=[];let html='',number=0,inStep=false,stepAt=0;
+  const doc=parseDoc(source),toc=[],heads=[],lead=[];let html='',group='',number=0,inStep=false,stepAt=0;
   const heading=(f,no)=>{const id='s'+(toc.length+1);toc.push('<li'+(no?' class="sub"':'')+'><a href="#'+id+'">'+(no?'<span>'+no+'</span>':'')+'<div>'+tocText(f,look)+'</div></a></li>');return ' id="'+id+'">'+fieldHtml(f,look);};
   const LAST='<section class="step last">',STEP='<section class="step">';
   const endStep=last=>{if(!inStep)return;html+='</section>';if(last)html=html.slice(0,stepAt)+LAST+html.slice(stepAt+STEP.length);inStep=false;};
   for(const b of doc.blocks){
-    if(b.type==='h2'){endStep(true);number=0;html+='<h2'+heading(b.field)+'</h2>';}
-    else if(b.type==='step'){endStep(false);inStep=true;stepAt=html.length;number++;html+=STEP+'<span class="num">'+number+'</span><h3'+heading(b.field,number)+'</h3>';heads.push(headCheck(b,'s'+toc.length,number,look));}
+    if(b.type==='h2'){endStep(true);number=0;group=tocText(b.field,look);html+='<h2'+heading(b.field)+'</h2>';}
+    else if(b.type==='step'){endStep(false);inStep=true;stepAt=html.length;number++;html+=STEP+'<span class="num">'+number+'</span><h3'+heading(b.field,number)+'</h3>';heads.push({group,at:number,html:headCheck(b,'s'+toc.length,number,look)});}
     else if(b.type==='para'&&!html)lead.push(blockHtml(b,look)); // 最初の見出しより前の文章は、タイトルの下に出す
     else if(b.type!=='hr'||html)html+=blockHtml(b,look);
   }
   endStep(true);
+  // 手順のある見出しが2つ以上なら、番号が1に戻るところに見出しの名前を出す
+  const grouped=heads.filter(h=>h.at===1).length>1,headsHtml=heads.map(h=>(grouped&&h.at===1&&h.group?'<li class="grp">'+h.group+'</li>':'')+h.html).join('');
   const metaHtml=doc.meta.map(([k,v])=>'<div><dt>'+fieldHtml(k,look)+'</dt><dd>'+fieldHtml(v,look)+'</dd></div>').join('');
   return {
-    title:doc.title?doc.title.text.replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1'):'手順書',titled:!!doc.title,toc:doc.toc,heads:doc.heads,list:doc.toc?toc.join(''):'',refs:look.refs,
-    html:'<header><h1>'+(doc.title?fieldHtml(doc.title,look):'手順書')+'</h1>'+lead.join('')+'</header>'+(metaHtml?'<dl class="meta">'+metaHtml+'</dl>':'')+'<main>'+(doc.heads&&heads.length?'<nav class="heads" aria-label="手順のチェックリスト"><b>チェックリスト</b><ul>'+heads.join('')+'</ul></nav>':'')+(doc.toc&&toc.length?'<nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav>':'')+html+'</main>'
+    title:titleText(doc),titled:!!doc.title,toc:doc.toc,heads:doc.heads,list:doc.toc?toc.join(''):'',refs:look.refs,
+    html:'<header><h1>'+(doc.title?fieldHtml(doc.title,look):'手順書')+'</h1>'+lead.join('')+'</header>'+(metaHtml?'<dl class="meta">'+metaHtml+'</dl>':'')+'<main>'+(doc.heads&&heads.length?'<nav class="heads" aria-label="手順のチェックリスト"><b>チェックリスト</b><ul>'+headsHtml+'</ul></nav>':'')+(doc.toc&&toc.length?'<nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav>':'')+html+'</main>'
   };
+}
+
+// 完成版。見るだけの画面と同じ見た目で、編集の機能は入れない
+function finalPage(r){
+  const js=[...finalScripts(r),themeButton+'themeButton(document.getElementById("dark"));',
+    r.list?sideNav+'sideNav(document.getElementById("side"),document.querySelector(".view"),document.getElementById("out"));':''].join('\n');
+  return '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>'+$('docstyle').textContent+$('appstyle').textContent+'</style><script>'+$('themejs').textContent+'<\/script></head><body class="viewing'+(r.list?' hasside':'')+'"><div class="bar"><button id="dark" aria-pressed="false">ダーク</button></div><div class="work"><nav id="side" aria-label="目次">'+sideHtml(r.list)+'</nav><div class="view"><article class="doc" id="out">'+r.html+'</article></div></div><script>'+js+'<\/script></body></html>';
 }
 
 // ───── ブラウザの中の保存場所（IndexedDB） ─────
@@ -691,7 +718,7 @@ const startingWith=k=>IDBKeyRange.bound(k,k+'\uffff');
 // slot:下書きの番号（タブごとに別） / base:保存済みの内容 / stored:下書きとしてブラウザに入れた画像
 const PLACE=location.host+location.pathname,HERE=location.href.split('#')[0];
 const newTarget=o=>({docId:newId(),baseId:null,own:false,file:null,slot:newId(),base:{text:null,marks:'{}',images:new Map()},stored:new Map(),hasDraft:false,...o});
-const ownGroup=()=>'tejun-draft:'+(state?state.doc:'')+'@'+PLACE+'|',NEW_GROUP='tejun-draft:new@'+PLACE+'|';
+const ownGroup=()=>APP.id+'-draft:'+(state?state.doc:'')+'@'+PLACE+'|',NEW_GROUP=APP.id+'-draft:new@'+PLACE+'|';
 const draftKey=t=>(t.own?ownGroup():NEW_GROUP)+t.slot;
 const fileKey=t=>t.own?'file:'+HERE:'file:'+draftKey(t);
 let target=newTarget(state?{docId:state.doc,baseId:state.id,own:true,base:{text:state.text,marks:'{}',images:fileImages}}:{base:{text:SAMPLE,marks:'{}',images:new Map()}});
@@ -757,7 +784,7 @@ async function openDraft(d){
 }
 // 前の版のテンプレートが残した下書きを、いまの形に移す
 async function importOldDraft(){
-  for(const old of ['tejun:'+location.pathname,'tejun'])try{
+  for(const old of [APP.id+':'+location.pathname,APP.id])try{
     const text=localStorage.getItem(old);if(text===null)continue;
     let pictures=null;try{pictures=await dbGet(old);}catch(e){}
     if(text!==SAMPLE){
@@ -777,7 +804,7 @@ async function showDrafts(note){
   $('draftlist').replaceChildren(...list.map(d=>{
     const li=document.createElement('li'),p=document.createElement('p'),open=document.createElement('button'),del=document.createElement('button');
     const old=d.own&&state&&d.baseId!==state.id;
-    p.innerHTML='<b>'+esc(d.title)+'</b><br>'+timeText(d.time)+'・'+d.text.length+'文字'+(old?'<br>ほかの人が保存する前の版に書いたもの':d.own?'':state?'<br>この画面で書いた別の手順書':'');
+    p.innerHTML='<b>'+esc(d.title)+'</b><br>'+timeText(d.time)+'・'+d.text.length+'文字'+(old?'<br>ほかの人が保存する前の版に書いたもの':d.own?'':state?'<br>この画面で書いた別の'+APP.name:'');
     open.textContent='開く';open.className='main';open.onclick=async()=>{$('drafts').close();await openDraft(d);say('書きかけを開きました（「元に戻す」で前の文章に戻せます）'+(old?'。いまのファイルにはほかの人の変更が入っているので、上書きの前に確認が出ます':''));};
     del.textContent='消す';del.onclick=()=>{if(!confirm('「'+d.title+'」の書きかけを消しますか？'))return;dropDraft(d.key);li.remove();if(!$('draftlist').children.length)$('drafts').close();};
     li.append(p,open,del);return li;
@@ -798,7 +825,7 @@ function refresh(shown=render(src.value)){ // 目次ボタン・下書き・記�
     if(!midInput&&(t-lastEditAt>1000||t-stepStartAt>3000||now.images!==last.images||now.target!==last.target)){past.push(last);if(past.length>300)past.shift();stepStartAt=t;}
     midInput=composing;lastEditAt=t;future.length=0;
   }
-  last=now;document.title=cur.title;$('toc').setAttribute('aria-pressed',cur.toc);$('heads').setAttribute('aria-pressed',cur.heads);saveDraft();
+  last=now;document.title=cur.title;$('toc').setAttribute('aria-pressed',cur.toc);$('heads')?.setAttribute('aria-pressed',cur.heads);saveDraft();
 }
 function restore(from,to,done,none){
   if(viewing)return;
@@ -864,7 +891,7 @@ $('edit').onclick=async()=>{
   holdSlot(target);setMode(false);
   if(drafts.length===1&&drafts[0].baseId===state.id){await openDraft(drafts[0]);say('前の書きかけを開きました（「元に戻す」で保存済みの文章に戻せます）');}
   else if(drafts.length)await showDrafts(drafts.some(d=>d.baseId!==state.id)?'このファイルは、書きかけのあとに保存されています。書きかけを開くか、閉じていまのファイルの文章から編集します。':'書きかけが'+drafts.length+'つあります。');
-  if(others)say('別のタブでも、この手順書を編集しています');
+  if(others)say('別のタブでも、この'+APP.name+'を編集しています');
 };
 src.addEventListener('compositionstart',()=>{composing=true;});out.addEventListener('compositionstart',()=>{composing=true;});
 src.addEventListener('compositionend',()=>{composing=midInput=false;});out.addEventListener('compositionend',()=>{composing=midInput=false;});
@@ -877,12 +904,11 @@ function setOption(name,on){
   newStep();setText(lines.join('\n'));say(name+(on?'を付けました':'を外しました'));
 }
 $('toc').onclick=()=>setOption('目次',!cur.toc);
-$('heads').onclick=()=>setOption('手順チェック',!cur.heads);
 function setText(t){src.value=t;typedInText=false;draw();}
 // 左のテキスト欄を出す・隠す（次に開いたときも同じ状態にする）
 function showText(on){document.querySelector('.work').classList.toggle('notext',!on);$('text').setAttribute('aria-pressed',on);}
-$('text').onclick=()=>{const on=$('text').getAttribute('aria-pressed')!=='true';showText(on);try{localStorage.setItem('tejun-textpane',on?'1':'0')}catch(e){}};
-{let on=true;try{on=localStorage.getItem('tejun-textpane')!=='0'}catch(e){}showText(on);}
+$('text').onclick=()=>{const on=$('text').getAttribute('aria-pressed')!=='true';showText(on);try{localStorage.setItem(APP.id+'-textpane',on?'1':'0')}catch(e){}};
+{let on=true;try{on=localStorage.getItem(APP.id+'-textpane')!=='0'}catch(e){}showText(on);}
 
 // ───── 右側での編集を、左のテキストへ書き戻す ─────
 let before='',dirty=false;
@@ -958,13 +984,6 @@ function detach(base,keepImages){
 }
 $('new').onclick=()=>{newStep();detach({text:SAMPLE,marks:'{}',images:new Map()});setText(SAMPLE);newStep();src.scrollTop=0;say('見本から始めます（「元に戻す」で前の文章に戻せます）');};
 $('open').onclick=()=>$('fmd').click();
-// UTF-8 / UTF-16 / Shift_JIS のテキストを読む
-async function readText(f){
-  const d=new Uint8Array(await f.arrayBuffer()),as=(c,o)=>new TextDecoder(c,o).decode(d);
-  if(d[0]===0xff&&d[1]===0xfe)return as('utf-16le');
-  if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
-  try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
-}
 $('fmd').onchange=async e=>{
   const f=e.target.files[0];
   if(f){
@@ -1236,7 +1255,7 @@ async function build(extra){
   c.querySelector('title').textContent=cur.title;
   s.type='application/json';s.id='state';s.textContent=JSON.stringify({id,doc:docId,text,marks:JSON.parse(markJson)}).replace(/</g,'\\u003c');
   const at=document.createComment('images');c.querySelector('#sample').before(s,at);
-  const html=c.outerHTML,cut=html.indexOf('<!--images-->',html.indexOf('id="state"')),parts=['<!doctype html>\n<!--tejun '+docId+' '+id+'-->\n'+html.slice(0,cut)];
+  const html=c.outerHTML,cut=html.indexOf('<!--images-->',html.indexOf('id="state"')),parts=['<!doctype html>\n<!--'+APP.id+' '+docId+' '+id+'-->\n'+html.slice(0,cut)];
   for(const [name,m] of used)parts.push('<script type="text/plain" class="image" data-type="'+esc(imageType(m))+'" data-name="'+esc(name)+'">',await imageBase64(m),'<\/script>\n');
   parts.push(html.slice(cut+13));
   return {id,base,blob:new Blob(parts,{type:'text/html'})};
@@ -1247,13 +1266,13 @@ $('savework').onclick=saveWork;
 // ファイルに入っている手順書の番号 {doc,id}。空なら {empty:true}、手順書でなければ null
 async function versionOf(handle){
   const f=await handle.getFile();if(!f.size)return {empty:true};
-  const m=(await f.slice(0,300).text()).match(/<!--tejun (\w+) (\w+)-->/);if(m)return {doc:m[1],id:m[2]};
+  const m=(await f.slice(0,300).text()).match(/<!--(?:tejun|teian) (\w+) (\w+)-->/);if(m)return {doc:m[1],id:m[2]};
   try{const s=JSON.parse(new DOMParser().parseFromString(await f.text(),'text/html').getElementById('state').textContent);return {doc:s.doc||s.id,id:s.id};}catch(e){return null;} // 前の版で保存したファイル
 }
 // ファイルを選ぶ画面を開く場所。同じフォルダで前に保存したファイル、なければ最後に保存したファイルの場所にする
 const DIR_KEY='dir:'+HERE.replace(/[^\/]*$/,'');
 async function pickerOptions(){
-  const types=[{description:'手順書',accept:{'text/html':['.html']}}];
+  const types=[{description:APP.name,accept:{'text/html':['.html']}}];
   try{const h=target.own&&await dbGet(DIR_KEY)||await dbGet('dir:last');return h?{startIn:h,types}:{types};}catch(e){return {types};}
 }
 const openName=()=>{try{return decodeURIComponent(location.pathname.split('/').pop());}catch(e){return '';}};
@@ -1267,22 +1286,22 @@ async function allowWrite(h){
 async function pickOpenFile(){
   say('いま開いているファイルを選んでください: '+openPath());
   const [h]=await showOpenFilePicker(await pickerOptions());
-  if(h.name!==openName()&&await ask('選んだファイルは「'+h.name+'」です。いま開いているのは「'+openName()+'」なので、別の手順書を上書きするかもしれません。',[...CANCEL,['「'+h.name+'」に上書きする',true]])!==true)return null;
+  if(h.name!==openName()&&await ask('選んだファイルは「'+h.name+'」です。いま開いているのは「'+openName()+'」なので、別の'+APP.name+'を上書きするかもしれません。',[...CANCEL,['「'+h.name+'」に上書きする',true]])!==true)return null;
   return h;
 }
 // 上書きしてよいかを確かめる。確認が済んだ版の番号を返す（やめたら undefined）
 async function confirmVersion(t,h,accepted){
   const v=await versionOf(h);
-  if(t.own&&(!v||v.doc!==t.docId)){t.file=null;say('選んだファイルは、いま開いている手順書と違います');return undefined;}
+  if(t.own&&(!v||v.doc!==t.docId)){t.file=null;say('選んだファイルは、いま開いている'+APP.name+'と違います');return undefined;}
   const id=v?v.id||'':'?';
   if(id===''||id===t.baseId||id===accepted)return id;
-  const text=v&&v.doc===t.docId?'このファイルは、開いたあとに別の画面か別の人が保存しています。上書きすると、その変更は消えます。':'「'+h.name+'」には、別の'+(v?'手順書':'内容')+'が入っています。上書きすると、その内容は消えます。';
+  const text=v&&v.doc===t.docId?'このファイルは、開いたあとに別の画面か別の人が保存しています。上書きすると、その変更は消えます。':'「'+h.name+'」には、別の'+(v?APP.name:'内容')+'が入っています。上書きすると、その内容は消えます。';
   if(await ask(text,[...CANCEL,['いまの内容で上書きする',true]])===true)return id;
   say('保存をやめました');return undefined;
 }
 async function writeFile(t,h,extra,accepted){
   // 同じパソコンの別のタブとは順番に書く
-  const turn=work=>navigator.locks?navigator.locks.request('tejun-save:'+t.docId,work):work();
+  const turn=work=>navigator.locks?navigator.locks.request(APP.id+'-save:'+t.docId,work):work();
   return turn(async()=>{
     const made=await build(extra);
     accepted=await confirmVersion(t,h,accepted);if(accepted===undefined)return false;
@@ -1330,19 +1349,16 @@ async function overwrite(){
 $('over').onclick=overwrite;
 if(state)dbGet('file:'+HERE).then(h=>{if(h&&target.own&&!target.file)target.file=h;}).catch(()=>{});
 
-// 完成版。見るだけの画面と同じ見た目で、編集の機能は入れない
+// 完成版。見るだけのHTMLを作る（中身の形は、テンプレートごとの finalPage で決める）
+const finalScripts=r=>[r.html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'',
+  r.html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':''];
 $('save').onclick=async()=>{
   const extra=await folderImages();if(!extra)return;
   const pictures=[],src64=ref=>{const m=images.get(ref)||extra.get(ref);return m?'\u0001'+(pictures.push(m)-1)+'\u0001':screenSrc(ref);};
-  const r=render(src.value.replace(/\u0001/g,''),{final:true,src:src64,missing:new Set(extra.missing)}),name=fileName();
-  const js=[r.html.includes('class="copy"')?'document.addEventListener("click",'+copyClick+');':'',
-    r.html.includes('<img ')?zoomImage+'document.addEventListener("click",zoomImage);document.addEventListener("keydown",zoomImage);':'',
-    themeButton+'themeButton(document.getElementById("dark"));',
-    r.list?sideNav+'sideNav(document.getElementById("side"),document.querySelector(".view"),document.getElementById("out"));':''].join('\n');
-  const html='<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>'+$('docstyle').textContent+$('appstyle').textContent+'</style><script>'+$('themejs').textContent+'<\/script></head><body class="viewing'+(r.list?' hasside':'')+'"><div class="bar"><button id="dark" aria-pressed="false">ダーク</button></div><div class="work"><nav id="side" aria-label="目次">'+sideHtml(r.list)+'</nav><div class="view"><article class="doc" id="out">'+r.html+'</article></div></div><script>'+js+'<\/script></body></html>';
-  const parts=html.split(/\u0001(\d+)\u0001/);
+  const r=render(src.value.replace(/\u0001/g,''),{final:true,src:src64,missing:new Set(extra.missing)});
+  const parts=finalPage(r).split(/\u0001(\d+)\u0001/);
   for(let i=1;i<parts.length;i+=2){const m=pictures[+parts[i]];parts[i]='data:'+esc(imageType(m))+';base64,'+await imageBase64(m);}
-  download(name+'.html',new Blob(parts),'text/html',lackNote(extra));
+  download(fileName()+'.html',new Blob(parts),'text/html',lackNote(extra));
 };
 
 // ───── 使い方と「ファイル」の一覧 ─────
@@ -1368,8 +1384,9 @@ target.base.marks=markText();
   const mine=await findDrafts(ownGroup()),other=await findDrafts(NEW_GROUP);
   if(opened)return;
   if(mine.length)say(mine.some(d=>d.baseId!==state.id)?'書きかけのあとに、このファイルが保存されています（「編集する」で書きかけを選べます）':'書きかけがあります（「編集する」で続きを開けます）');
-  else if(other.length)say('この画面で書いた、別の手順書の書きかけがあります（「編集する」→「ファイル」→「書きかけを開く」）');
+  else if(other.length)say('この画面で書いた、別の'+APP.name+'の書きかけがあります（「編集する」→「ファイル」→「書きかけを開く」）');
 })();
+$('heads').onclick=()=>setOption('手順チェック',!cur.heads);
 </script>
 </body>
 </html>

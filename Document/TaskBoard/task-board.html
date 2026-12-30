@@ -66,6 +66,12 @@ button.main{background:var(--navy);color:#fff}button.main:hover{background:var(-
 button[aria-pressed=true]{background:var(--tint);font-weight:700}
 :is(button,input,select,textarea,summary,.card,.past li):focus-visible{outline:3px solid #7fa0d6;outline-offset:1px}
 .bar span{align-self:center;font-size:14px;color:var(--sub)}
+.bar #warn{color:var(--hot);font-weight:700}
+#boards ul{list-style:none;margin:0 0 14px;padding:0}
+#boards li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#boards p{margin:0 0 12px}
+#boards li p{flex:1;margin:0;font-size:13.5px;overflow-wrap:anywhere}
+#boards button{white-space:nowrap}
 .work{flex:1;min-height:0;display:flex}
 #src{display:none;width:36%;min-width:280px;border:0;border-right:1px solid var(--line);padding:18px;resize:none;font:13.5px/1.8 Consolas,"BIZ UDGothic",Menlo,monospace;color:var(--ink);background:#f8fafc}
 .text #src{display:block}
@@ -104,7 +110,9 @@ dialog .act #del{margin-right:auto;border-color:var(--hot);color:var(--hot)}
 <button id="print">印刷・PDF</button>
 <button id="share" class="main">共有用に保存</button>
 <button id="where" hidden>保存先を変える</button>
+<button id="other" hidden>ほかのボードを写す</button>
 <span id="msg" role="status"></span>
+<span id="warn" role="alert"></span>
 </div>
 <div class="work">
 <textarea id="src" spellcheck="false" aria-label="タスクのテキスト"></textarea>
@@ -126,6 +134,7 @@ dialog .act #del{margin-right:auto;border-color:var(--hot);color:var(--hot)}
 <label class="ck"><input name="priv" type="checkbox">共有用には出さない</label>
 <div class="act"><button type="button" id="del">削除</button><button type="button" id="cancel">やめる</button><button class="main">決定</button></div>
 </form></dialog>
+<dialog id="boards" aria-labelledby="boardst"><h2 id="boardst">ほかのボードを写す</h2><p>選んだボードの内容を、このボードに入れます。いまの内容には「元に戻す」で戻せます。</p><ul id="boardlist"></ul><div class="act"><button type="button" id="boardsx">閉じる</button></div></dialog>
 
 <script type="text/plain" id="sample">---
 担当: 【氏名】
@@ -156,12 +165,21 @@ dialog .act #del{margin-right:auto;border-color:var(--hot);color:var(--hot)}
 
 <script>
 const $=id=>document.getElementById(id),src=$('src'),out=$('out');
+
+// 3つのテンプレートで使う、文字の部品
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 文中のURLの終わりを決める。対になっていない ) と文末の記号は含めない
 function urlEnd(m){
   m=m.replace(/&(quot|lt|gt);.*$/,'');
-  let n=0;for(let i=0;i<m.length;i++){if(m[i]==='(')n++;else if(m[i]===')'&&--n<0){m=m.slice(0,i);break;}}
+  let open=0;for(let i=0;i<m.length;i++){if(m[i]==='(')open++;else if(m[i]===')'&&--open<0){m=m.slice(0,i);break;}}
   return m.replace(/[.,:!?]+$/,'');
+}
+// UTF-8 / UTF-16 / Shift_JIS のテキストを読む
+async function readText(f){
+  const d=new Uint8Array(await f.arrayBuffer()),as=(c,o)=>new TextDecoder(c,o).decode(d);
+  if(d[0]===0xff&&d[1]===0xfe)return as('utf-16le');
+  if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
+  try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
 }
 const link=s=>esc(s).replace(/https?:\/\/[\w\-.~:\/?#@!$&'()*+,;=%]+/g,m=>{const u=urlEnd(m);return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'+m.slice(u.length);});
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -179,14 +197,25 @@ function date(s){
   return [y-1,y,y+1].map(mk).filter(Boolean).sort((a,b)=>Math.abs(daysTo(a))-Math.abs(daysTo(b)))[0]||null;
 }
 // ---- テキスト ⇔ ボード ----
+// 期限などの指定は、行の後ろにまとめて書いた分だけを読む。途中の「#3」や「非公開」はタスク名のまま残す
+// 1つの語が指定なら、カードに入れる関数を返す
+function mark(w){
+  let m,d;
+  if((m=w.match(/^期限[:：](\S+)$/))&&(d=date(m[1])))return c=>c.due?false:(c.due=d,true);
+  if((m=w.match(/^完了[:：](\S+)$/))&&(d=date(m[1])))return c=>c.fin?false:(c.fin=d,true);
+  if(m=w.match(/^優先度?[:：](高|中|低)$/))return c=>c.pri?false:(c.pri=m[1],true);
+  if(m=w.match(/^#([^\s#]+)$/))return c=>(c.tags.unshift(m[1]),true);
+  if(w==='非公開')return c=>c.priv?false:(c.priv=true);
+  return null;
+}
 function card(line){
   const c={title:'',due:'',pri:'',tags:[],fin:'',priv:false,note:[],subs:[]};
-  let s=' '+line.replace(/^\[[ xX]\]\s*/,'');
-  s=s.replace(/\s期限[:：](\S+)/,(a,d)=>(c.due=date(d)||'')?'':a).replace(/\s完了[:：](\S+)/,(a,d)=>(c.fin=date(d)||'')?'':a)
-    .replace(/\s優先度?[:：](高|中|低)(?=\s|$)/,(a,p)=>(c.pri=p,'')).replace(/(\S)\s+非公開(?=\s|$)/,(a,p)=>(c.priv=true,p))
-    .replace(/\s#([^\s#]+)(?=\s|$)/g,(a,t)=>(c.tags.push(t),''));
-  c.title=s.trim();return c;
+  let s=line.replace(/^\[[ xX]\]\s*/,'').trim(),m,put;
+  while((m=s.match(/(?:^|\s)(\S+)$/))&&(m.index||m[1]!=='非公開')&&(put=mark(m[1]))&&put(c))s=s.slice(0,m.index).trimEnd();
+  // タスク名の最後の語が指定と同じ形なら、\ を付けて書いてある
+  c.title=s.replace(/^\\(?=\\*\[[ xX]\])/,'').replace(/(^|\s)\\(\\*)(\S+)$/,(a,sp,b,w)=>mark(w)?sp+b+w:a);return c;
 }
+const titleLine=s=>s.replace(/(^|\s)(\\*)(\S+)$/,(a,sp,b,w)=>mark(w)?sp+'\\'+b+w:a).replace(/^\\*\[[ xX]\]/,a=>'\\'+a);
 function parse(text){
   const L=text.replace(/\r\n?/g,'\n').split('\n'),b={meta:[],title:'',lead:[],cols:[]};let i=0,col=null,k=null,m;
   while(i<L.length&&!L[i].trim())i++;
@@ -204,7 +233,7 @@ function parse(text){
   if(!b.cols.length)b.cols=['未着手','作業中','完了'].map(name=>({name,pre:[],cards:[]}));
   return b;
 }
-const line=c=>'- '+[c.title,c.due&&'期限:'+c.due,c.pri&&'優先:'+c.pri,...c.tags.map(t=>'#'+t),c.priv&&'非公開',c.fin&&'完了:'+c.fin].filter(Boolean).join(' ');
+const line=c=>'- '+[titleLine(c.title),c.due&&'期限:'+c.due,c.pri&&'優先:'+c.pri,...c.tags.map(t=>'#'+t),c.priv&&'非公開',c.fin&&'完了:'+c.fin].filter(Boolean).join(' ');
 function write(b){
   return (b.meta.length?'---\n'+b.meta.join('\n')+'\n---\n':'')+(b.title?'# '+b.title+'\n':'')+b.lead.map(x=>x+'\n').join('')+
     b.cols.map(c=>'\n## '+c.name+'\n'+c.pre.map(x=>x+'\n').join('')+c.cards.map(k=>line(k)+'\n'+k.note.map(n=>'  '+n+'\n').join('')+k.subs.map(s=>'  - ['+(s.x?'x':' ')+'] '+s.t+'\n').join('')).join('')).join('');
@@ -247,13 +276,22 @@ function html(b,edit){
     cols.map((c,ci)=>'<section class="col"'+(edit?' data-c="'+ci+'"':'')+'><h2>'+esc(c.name)+'<span>'+c.cards.length+'</span></h2><div class="cards">'+c.cards.map(k=>cd(k,ci,isDone(c.name))).join('')+'</div>'+(edit?'<button class="add" data-add="'+ci+'">＋ 追加</button>':c.cards.length?'':'<p class="empty">ありません</p>')+'</section>').join('')+'</div>'+past(all,keep,edit);
 }
 // ---- 更新・元に戻す ----
+// タスクは、このファイルの場所ごとに分けて保存する
+const KEY='taskboard:'+location.host+location.pathname,SAMPLE=$('sample').textContent.replace(/\{([+-]\d+)\}/g,(_,n)=>shift(+n));
+let kept=false; // このボードを保存したことがあるか
 let b,last=null,lastT=0;const hist=[],msg=t=>$('msg').textContent=t;
 function draw(){
   const v=src.value;
   if(last!==null&&v!==last){const n=Date.now();if(n-lastT>1000){hist.push(last);if(hist.length>200)hist.shift();}lastT=n;}
   last=v;b=parse(v);const l=out.querySelector('.cols')?.scrollLeft||0,y=out.scrollTop;out.innerHTML=html(b,true);out.querySelector('.cols').scrollLeft=l;out.scrollTop=y;
-  document.title=b.title||'タスクボード';try{localStorage.setItem('taskboard',v);}catch(e){}
+  document.title=b.title||'タスクボード';
+  if(!kept&&v===SAMPLE)return; // 見本のままなら、まだ保存しない
+  try{localStorage.setItem(KEY,v);kept=true;trouble(false);}catch(e){trouble(true);}
 }
+// 自動保存ができなかったら、画面に出しておく
+let unsaved=false;
+function trouble(on){unsaved=on;$('warn').textContent=on?'自動保存できていません。「テキストを保存」で残してください':'';}
+addEventListener('beforeunload',e=>{if(unsaved)e.preventDefault();});
 function commit(t){b.cols.forEach(c=>{if(isDone(c.name))c.cards.forEach(k=>{if(!k.fin)k.fin=shift(0);});});lastT=0;const y=src.scrollTop;src.value=write(b);src.scrollTop=y;draw();lastT=0;if(t)msg(t);}
 function undo(){if(!hist.length)return msg('これ以上は戻せません');src.value=last=hist.pop();draw();lastT=0;msg('1つ前に戻しました');}
 function move(c,k,to,at){
@@ -294,17 +332,20 @@ const finRow=()=>{$('finl').hidden=!isDone(b.cols[f.col.value].name);};f.col.onc
 const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
 $('frm').onsubmit=e=>{
   if(!f.title.value.trim()){e.preventDefault();return;}
-  const {c,k}=cur,to=+f.col.value,isNew=k==null;if(isNew)b.cols[c].cards.push(card(''));
+  const lost=catchUp(),{c,k}=cur,to=+f.col.value,isNew=k==null;if(isNew)b.cols[c].cards.push(card(''));
   const at=isNew?b.cols[c].cards.length-1:k,x=b.cols[c].cards[at],was=[...x.subs];
   Object.assign(x,{title:f.title.value.trim(),due:f.due.value,pri:f.pri.value,tags:f.tags.value.split(/[\s、,#]+/).filter(Boolean),note:lines(f.note.value).map(n=>n.replace(/^[-*]\s+\[/,'・[')),priv:f.priv.checked,
     subs:lines(f.subs.value).map(t=>{const i=was.findIndex(s=>s.t===t);return i<0?{x:false,t}:was.splice(i,1)[0];})});
   if(isNew&&isDone(b.cols[c].name))x.fin=shift(0);
   if(to!==c)move(c,at,to,b.cols[to].cards.length);
   if(isDone(b.cols[to].name)&&f.fin.value)x.fin=f.fin.value;
-  commit(isNew?'追加しました':'直しました');
+  commit(lost?'別のタブでこのタスクが変わっていたので、新しいカードで追加しました':isNew?'追加しました':'直しました');
 };
 $('cancel').onclick=()=>$('dlg').close();
-$('del').onclick=()=>{b.cols[cur.c].cards.splice(cur.k,1);$('dlg').close();commit('削除しました（「元に戻す」で戻せます）');};
+$('del').onclick=()=>{
+  if(catchUp()){$('dlg').close();msg('別のタブでこのタスクが変わっていたので、削除をやめました');return;}
+  b.cols[cur.c].cards.splice(cur.k,1);$('dlg').close();commit('削除しました（「元に戻す」で戻せます）');
+};
 $('new').onclick=()=>edit(0,null);
 out.addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');if(a)return edit(+a.dataset.add,null);
@@ -315,8 +356,27 @@ out.addEventListener('change',e=>{if(e.target.dataset.s){const c=e.target.closes
 out.addEventListener('toggle',e=>{const m=e.target.dataset.m;if(m)opened[e.target.open?'add':'delete'](m);},true);
 // 開いたまま日付が変わったら、期限と「過去の完了」を出し直す
 let day=shift(0);window.addEventListener('focus',()=>{if(day!==shift(0)&&!$('dlg').open){day=shift(0);draw();}});
-// 別のタブで編集されたら、こちらにも取り込む（古い内容で上書きしない）
-window.addEventListener('storage',e=>{if(e.key!=='taskboard'||e.newValue===null||e.newValue===src.value)return;if($('dlg').open)$('dlg').close();from=null;lastT=0;src.value=e.newValue;draw();lastT=0;msg('別のタブでの変更を取り込みました');});
+// 別のタブで編集されたら、こちらにも取り込む（古い内容で上書きしない）。入力の画面を開いている間は、閉じるまで待つ
+let waiting=null;
+function takeIn(v){from=null;clear();lastT=0;src.value=v;draw();lastT=0;}
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||e.newValue===null)return;kept=true;
+  if($('dlg').open){waiting=e.newValue;return;}
+  if(e.newValue===src.value)return;
+  takeIn(e.newValue);msg('別のタブでの変更を取り込みました');
+});
+// 入力の画面の結果を入れる前に、待っていた変更を取り込み、編集中のカードを探し直す。見つからなければ k を null にする
+function catchUp(){
+  if(waiting===null)return false;
+  const v=waiting,{c,k}=cur,name=b.cols[c].name,to=b.cols[f.col.value].name,text=k==null?null:write({meta:[],lead:[],cols:[{name:'',pre:[],cards:[b.cols[c].cards[k]]}]});
+  waiting=null;takeIn(v);
+  const col=n=>Math.max(0,b.cols.findIndex(x=>x.name===n)),same=x=>write({meta:[],lead:[],cols:[{name:'',pre:[],cards:[x]}]})===text;
+  cur={c:col(name),k:null};
+  if(text!==null)for(const [i,x] of [col(name),...b.cols.keys()].map(i=>[i,b.cols[i].cards.findIndex(same)]))if(x>=0){cur={c:i,k:x};break;}
+  f.col.innerHTML=b.cols.map((o,i)=>'<option value="'+i+'">'+esc(o.name)+'</option>').join('');f.col.value=col(to);
+  return text!==null&&cur.k===null;
+}
+$('dlg').addEventListener('close',()=>{if(waiting===null)return;const v=waiting;waiting=null;if(v!==src.value){takeIn(v);msg('別のタブでの変更を取り込みました');}});
 // ---- 保存 ----
 function dl(name,body,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);msg(name+' を保存しました');}
 const fname=()=>(b.title||'タスクボード').replace(/[\\\/:*?"<>|]/g,'_');
@@ -325,17 +385,17 @@ const page=()=>'<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><me
 let dest=null;
 const store=(mode,fn)=>new Promise((ok,ng)=>{const q=indexedDB.open('taskboard',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>ng(q.error);q.onsuccess=()=>{try{const x=q.result.transaction('kv',mode),r=fn(x.objectStore('kv'));x.oncomplete=()=>ok(r.result);x.onerror=x.onabort=()=>ng(x.error);}catch(e){ng(e);}};});
 const setDest=h=>{dest=h;$('where').hidden=!h;$('share').title=h?h.name+' に上書きします':'';};
-store('readonly',s=>s.get('dest')).then(h=>h&&setDest(h)).catch(()=>{});
+const DEST='dest:'+KEY;
 async function share(pick){
   if(!window.showSaveFilePicker)return dl(fname()+'.html',page(),'text/html');
   try{
-    if(pick||!dest){setDest(await showSaveFilePicker({suggestedName:fname()+'.html',types:[{description:'HTML',accept:{'text/html':['.html']}}]}));store('readwrite',s=>s.put(dest,'dest')).catch(()=>{});}
+    if(pick||!dest){setDest(await showSaveFilePicker({suggestedName:fname()+'.html',types:[{description:'HTML',accept:{'text/html':['.html']}}]}));store('readwrite',s=>s.put(dest,DEST)).catch(()=>{});}
     else if(await dest.requestPermission({mode:'readwrite'})!=='granted')return msg('保存をやめました');
     const w=await dest.createWritable();await w.write(page());await w.close();
     msg(dest.name+' を更新しました（'+new Date().toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})+'）');
   }catch(e){
     if(e.name==='AbortError')return msg('保存をやめました');
-    setDest(null);store('readwrite',s=>s.delete('dest')).catch(()=>{});
+    setDest(null);store('readwrite',s=>s.delete(DEST)).catch(()=>{});
     dl(fname()+'.html',page(),'text/html');msg('保存先に書き込めなかったので、ダウンロードに保存しました');
   }
 }
@@ -343,18 +403,40 @@ $('share').onclick=()=>share(false);$('where').onclick=()=>share(true);
 $('savemd').onclick=()=>dl(fname()+'.md',src.value,'text/markdown');
 $('print').onclick=()=>print();
 $('open').onclick=()=>$('fmd').click();
-// UTF-8 / UTF-16 / Shift_JIS のテキストを読む
-async function readText(f){
-  const d=new Uint8Array(await f.arrayBuffer()),as=(c,o)=>new TextDecoder(c,o).decode(d);
-  if(d[0]===0xff&&d[1]===0xfe)return as('utf-16le');
-  if(d[0]===0xfe&&d[1]===0xff)return as('utf-16be');
-  try{return as('utf-8',{fatal:true});}catch(e){return as('shift_jis');}
-}
 $('fmd').onchange=async e=>{const x=e.target.files[0];if(x){lastT=0;src.value=await readText(x);draw();msg(x.name+' を読み込みました');}e.target.value='';};
 const pane=on=>{document.body.classList.toggle('text',on);$('text').setAttribute('aria-pressed',on);try{localStorage.setItem('taskboard-text',on?'1':'');}catch(e){}};
 $('text').onclick=()=>pane(!document.body.classList.contains('text'));
-let saved=null;try{saved=localStorage.getItem('taskboard');if(localStorage.getItem('taskboard-text'))pane(true);}catch(e){}
-src.value=saved??$('sample').textContent.replace(/\{([+-]\d+)\}/g,(_,n)=>shift(+n));draw();
+// ほかの場所のボードを写す
+function boards(){
+  const L=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('taskboard:')&&k!==KEY)L.push({place:k.slice(10),text:localStorage.getItem(k)});}}catch(e){}
+  return L;
+}
+$('other').onclick=()=>{
+  $('boardlist').replaceChildren(...boards().map(x=>{
+    const li=document.createElement('li'),p=document.createElement('p'),go=document.createElement('button'),o=parse(x.text);let place=x.place;try{place=decodeURIComponent(place);}catch(e){}
+    p.innerHTML='<b>'+esc(o.title||'タスクボード')+'</b>（'+o.cols.reduce((n,c)=>n+c.cards.length,0)+'件）<br>'+esc(place);
+    go.textContent='写す';go.onclick=()=>{$('boards').close();takeIn(x.text);msg('ほかのボードを写しました（「元に戻す」で前の内容に戻せます）');};
+    li.append(p,go);return li;
+  }));
+  $('boards').showModal();
+};
+$('boardsx').onclick=()=>$('boards').close();
+// ---- 起動 ----
+let saved=null,old=false;
+try{
+  if(localStorage.getItem('taskboard-text'))pane(true);
+  saved=localStorage.getItem(KEY);kept=saved!==null;
+  // 前の版は全部のボードで1つの保存場所を使っていた。最初に開いたボードが引き継ぐ
+  if(!kept&&!localStorage.getItem('taskboard-moved')&&(saved=localStorage.getItem('taskboard'))!==null)old=true;
+}catch(e){}
+src.value=saved??SAMPLE;draw();
+if(old&&kept){try{localStorage.setItem('taskboard-moved',KEY);}catch(e){}msg('前のタスクを引き継ぎました');}
+$('other').hidden=!boards().length;
+(async()=>{
+  let h=await store('readonly',s=>s.get(DEST));
+  if(!h&&localStorage.getItem('taskboard-moved')===KEY&&(h=await store('readonly',s=>s.get('dest')))){await store('readwrite',s=>s.put(h,DEST));await store('readwrite',s=>s.delete('dest'));}
+  if(h&&!dest)setDest(h);
+})().catch(()=>{});
 </script>
 </body>
 </html>

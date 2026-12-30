@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手順書テンプレート</title>
+<style id="docstyle">
+:root{--navy:#1b2f52;--navy2:#36517f;--head:#1b2f52;--link:#36517f;--bg:#fff;--tint:#eef2f8;--line:#cfd8e6;--ink:#222b38;--sub:#5a6679;--warn:#a4481c;--warnbg:#fcf2ea;--focus:#2f6bc4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.doc{max-width:860px;margin:0 auto;padding-bottom:64px;background:var(--bg);overflow-wrap:anywhere}
+.doc header{background:var(--navy);color:#fff;padding:48px 48px 40px}
+.doc h1{font-size:32px;line-height:1.4;margin:0;text-wrap:balance}
+.doc header p{margin:12px 0 0;color:#d5deec}
+.doc .meta{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0;padding:16px 48px;background:var(--tint);border-bottom:1px solid var(--line)}
+.doc .meta dt{font-size:13px;color:var(--sub);line-height:1.5}
+.doc .meta dd{margin:0;font-weight:700;line-height:1.5}
+.doc main{padding:0 48px}
+.doc h2{font-size:22px;line-height:1.5;color:var(--head);margin:48px 0 16px;padding-bottom:6px;border-bottom:2px solid var(--head)}
+.doc p{margin:0 0 12px}
+.doc ul,.doc ol{margin:0 0 14px;padding-left:1.5em}
+.doc li{margin:3px 0}
+.doc li>ul,.doc li>ol{margin:0}
+.doc h4{margin:20px 0 6px;font-size:16px;line-height:1.5;color:var(--head)}
+.doc hr{margin:24px 0;border:0;border-top:1px solid var(--line)}
+.doc li::marker{color:var(--link);font-weight:700}
+.doc ul.check{list-style:none;padding-left:0}
+.doc li>ul.check{padding-left:1.5em}
+.doc ul.check label{display:flex;gap:10px;align-items:flex-start}
+.doc ul.check input{width:18px;height:18px;margin:6px 0 0;flex:none;accent-color:var(--link)}
+.step{position:relative;padding:0 0 24px 68px}
+.step::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+.step.last::before{display:none}
+.step .num{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-size:20px;font-weight:700;line-height:44px;text-align:center}
+.step h3{font-size:18px;line-height:1.5;color:var(--head);margin:0 0 8px;padding-top:8px}
+.note{margin:0 0 14px;padding:12px 16px;background:var(--tint);border-radius:6px}
+.note b.tag{display:block;color:var(--head);font-size:14px}
+.note.warn{background:var(--warnbg)}
+.note.warn b.tag{color:var(--warn)}
+.doc code{font-family:Consolas,Menlo,monospace;font-size:.92em;background:var(--tint);padding:2px 6px;border-radius:4px}
+.doc pre{background:var(--navy);color:#fff;padding:14px 16px;border-radius:6px;overflow-x:auto;margin:0 0 14px;line-height:1.6}
+.doc pre code{background:none;padding:0;color:inherit}
+.doc .tbl{overflow-x:auto;margin:0 0 16px}
+.doc table{border-collapse:collapse;width:100%;font-size:15px}
+.doc th{background:var(--navy);color:#fff;text-align:left}
+.doc th,.doc td{padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+.doc figure{margin:0 0 16px}
+.doc img{max-width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+@include common/doc-image.css
+.doc a{color:var(--link)}
+.toc{margin:32px 0 0;padding:18px 24px;border:1px solid var(--line);border-radius:6px}
+.toc b{display:block;color:var(--head);margin-bottom:4px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li.sub{padding-left:1.5em}
+.toc a{display:flex;gap:.7em;padding:2px 0;color:var(--ink);text-decoration:none}
+.toc a:hover{color:var(--link);text-decoration:underline}
+.toc a span{color:var(--link);font-weight:700;min-width:1.2em;text-align:right}
+.heads{margin:32px 0 0;padding:18px 24px;border:1px solid var(--line);border-radius:6px}
+.heads b{display:block;color:var(--head);margin-bottom:4px}
+.doc .heads ul{list-style:none;margin:0;padding:0}
+.doc .heads li{display:flex;align-items:flex-start;margin:0}
+.doc .heads .grp{margin:10px 0 2px;color:var(--head);font-weight:700}
+.doc .heads .grp:first-child{margin-top:0}
+.heads label{flex:none;padding:8px 10px 6px 0;line-height:0;cursor:pointer}
+.heads input{width:18px;height:18px;margin:0;accent-color:var(--link);cursor:pointer}
+.heads a{flex:1;display:flex;gap:.7em;padding:2px 0;color:var(--ink);text-decoration:none}
+.heads a:hover{color:var(--link);text-decoration:underline}
+.heads a span{color:var(--link);font-weight:700;min-width:1.2em;text-align:right}
+.heads+.toc{margin-top:16px}
+.doc h2,.doc h3{scroll-margin-top:16px}
+@include common/doc-copy.css
+@media(max-width:600px){.doc header{padding:32px 20px 28px}.doc h1{font-size:25px}.doc .meta{padding:14px 20px}.doc main{padding:0 20px}.step{padding-left:52px}.step .num{width:36px;height:36px;line-height:36px;font-size:17px}.step::before{left:17px;top:36px}.step h3{padding-top:4px}}
+@media print{.copy{display:none}.toc,.heads,.code{break-inside:avoid}.doc .code pre{padding-right:16px}@page{size:A4;margin:14mm}body{font-size:11pt}.doc{max-width:none;padding:0}.doc header{padding:28px}.doc .meta{padding:12px 28px}.doc main{padding:0}.doc h2,.step h3,.doc h4{break-after:avoid}.step,.note,.doc figure,.doc tr{break-inside:avoid}.doc pre{white-space:pre-wrap}}
+</style>
+<style id="appstyle">
+@media screen{:root[data-theme=dark]{color-scheme:dark;--navy:#234070;--navy2:#36588f;--head:#b3cbf3;--link:#93b6ec;--bg:#1a212c;--page:#10151d;--field:#151b25;--tint:#263246;--line:#3d4a60;--ink:#e3e8f0;--sub:#a9b5c7;--warn:#f2ab83;--warnbg:#3b2b21;--focus:#7fa0d6}}
+@include common/editor.css
+</style>
+<script id="themejs">
+// 画面の明るさ。ボタンで選んだほう、選んでいなければパソコンの設定に合わせる
+const osDark=matchMedia('(prefers-color-scheme:dark)');
+function wantDark(){let v=null;try{v=localStorage.getItem('tejun-theme')}catch(e){}return v?v==='dark':osDark.matches;}
+if(wantDark())document.documentElement.dataset.theme='dark';
+</script>
+</head>
+<body>
+<div class="bar">
+<button id="edit" class="main">編集する</button>
+<button id="over">上書き保存</button>
+<button id="undo">元に戻す</button>
+<button id="redo">やり直す</button>
+<button id="img">画像を追加</button>
+<button id="toc" aria-pressed="false">目次</button>
+<button id="heads" aria-pressed="false">手順チェック</button>
+<button id="text" aria-pressed="true">テキスト欄</button>
+<button id="dark" aria-pressed="false">ダーク</button>
+<details id="menu"><summary>ファイル</summary><div>
+<button id="new">新しく作る</button>
+<button id="open">テキストを読み込む</button>
+<button id="opendraft">書きかけを開く</button>
+<button id="savemd">テキストを保存</button>
+<button id="savework">編集用を保存</button>
+<button id="save">完成版HTMLを保存</button>
+</div></details>
+<button id="how">使い方</button>
+<span id="msg" role="status"></span>
+<span id="warn" role="alert"></span>
+</div>
+<dialog id="help" aria-label="使い方">
+<div class="top">使い方<button id="helpx">閉じる</button></div>
+<div class="in">
+<h2>文字を直す</h2>
+<ol><li>「編集する」を押す（「編集を終える」が出ていれば、もう編集できる状態）</li><li>直したい文字をクリックして打ち替える</li><li>「上書き保存」か Ctrl + S を押す（最初の1回だけファイルを選ぶ）</li><li>「編集を終える」を押すと、見るだけの画面に戻る</li></ol>
+<p>上書き保存のときに、変更の保存を許可するかを聞かれたら、許可を押します。選んだファイルに書き込むためのブラウザの確認です。</p>
+<h2>手順を増やす・消す・並べ替える</h2>
+<ol><li>「テキスト欄」を押して、左にテキストを出す</li><li>増やすときは、<code>###</code> で始まる行から次の <code>###</code> の手前までをコピーして、入れたい場所に貼り付ける</li><li>貼り付けた文字を直す。番号は自動で振り直される</li></ol>
+<p>消すときは同じ範囲を削除、並べ替えるときは切り取って貼り付けます。間違えたら「元に戻す」で戻せます。戻しすぎたら「やり直す」を押します。</p>
+<h2>冒頭に手順のチェックリストを出す</h2>
+<p>「手順チェック」を押すと、<code>###</code> の手順がチェックボックスつきで冒頭に並びます。もう一度押すと消えます。文字を押すと、その手順へ移ります。編集の画面で付けたチェックは、「上書き保存」でファイルに残ります。</p>
+<h2>画像を入れる</h2>
+<ol><li>左のテキスト欄で、画像を入れたい行をクリックする</li><li>「画像を追加」を押して画像を選ぶ</li><li><code>![ ]</code> のカッコの中に説明を書くと、画像の下に表示される</li></ol>
+<h2>画像に枠や矢印を描き込む</h2>
+<ol><li>編集の画面で、画像の左上の「描き込む」を押す</li><li>「枠」「矢印」「ぼかし」はドラッグ、「文字」は置きたい場所をクリックして入力する</li><li>「完了」を押して、「上書き保存」で保存する</li></ol>
+<p>枠・矢印・文字は、もう一度「描き込む」を押して「選ぶ」にすると、動かしたり消したりできます。ぼかしは見られたくないところを隠すためのもので、「完了」を押すと画像そのものが書き換わり、保存したあとは元に戻せません。</p>
+<h2>左のテキスト欄の書き方</h2>
+<table>
+<tr><th><code># 文字</code></th><td>タイトル</td></tr>
+<tr><th><code>## 文字</code></th><td>見出し</td></tr>
+<tr><th><code>### 文字</code></th><td>手順（番号は自動）</td></tr>
+<tr><th><code>- 文字</code></th><td>箇条書き</td></tr>
+<tr><th><code>1. 文字</code></th><td>番号つきの箇条書き</td></tr>
+<tr><th><code>- [ ] 文字</code></th><td>チェックボックス</td></tr>
+<tr><th><code>&gt; 確認: 文字</code></th><td>オレンジの枠</td></tr>
+<tr><th><code>&gt; ポイント: 文字</code></th><td>水色の枠</td></tr>
+<tr><th><code>**文字**</code></th><td>太字</td></tr>
+<tr><th><code>`文字`</code></th><td>コピーボタンつきの文字</td></tr>
+<tr><th><code>| 項目 | 内容 |</code></th><td>表（文字としての | は <code>\|</code> と書く）</td></tr>
+</table>
+<h2>保存の種類</h2>
+<table>
+<tr><th>上書き保存</th><td>同じファイルに保存する（Chrome / Edge）</td></tr>
+<tr><th>編集用を保存</th><td>続きを編集できる新しいファイルを作る</td></tr>
+<tr><th>完成版HTMLを保存</th><td>見るだけのファイルを作る</td></tr>
+<tr><th>テキストを保存</th><td>文章だけを保存する</td></tr>
+</table>
+<p>上書き保存のほかは「ファイル」の中にあります。</p>
+<h2>印刷する・PDFにする</h2>
+<p>Ctrl + P を押します（Macは ⌘ + P）。PDFにするときは、送信先で「PDFに保存」を選びます。ボタンや横の目次は入りません。</p>
+<h2>キーボードで使う</h2>
+<table>
+<tr><th>Ctrl + S</th><td>上書き保存</td></tr>
+<tr><th>Ctrl + Z / Ctrl + Y</th><td>元に戻す / やり直す</td></tr>
+<tr><th>右の表示で Ctrl + ↑ / ↓</th><td>前 / 次の見出しへ移る</td></tr>
+<tr><th>右の表示で Esc</th><td>上のボタンへ移る</td></tr>
+<tr><th>描き込みの画面</th><td>「真ん中に入れる」で入れて、矢印キーで動かす。Shift + 矢印キーで大きさを変える。「次を選ぶ」で別のものを選ぶ</td></tr>
+</table>
+</div>
+</dialog>
+@include common/editor.html
+
+<script type="text/plain" id="sample">---
+対象: Windows 11 パソコン
+作成者: 【氏名】
+作成日: 【日付】
+版: 1.0
+目次: あり
+手順チェック: あり
+---
+# パソコンセットアップ手順書
+新しいパソコンを、業務で使える状態にするまでの手順です。
+
+## 準備するもの
+- [ ] パソコン本体と電源アダプター
+- [ ] Wi-Fiの名前とパスワード
+- [ ] サインイン用のアカウント情報
+- [ ] インストールするアプリの一覧
+
+## セットアップ手順
+### 電源を入れて初期設定をする
+電源アダプターをつなぎ、電源ボタンを押します。画面の案内に沿って次の項目を選びます。
+
+| 項目 | 設定内容 |
+| --- | --- |
+| 国または地域 | 日本 |
+| キーボード | Microsoft IME |
+| ネットワーク | 【Wi-Fiの名前】 |
+
+### アカウントでサインインする
+【アカウントの種類】でサインインし、PINを設定します。
+
+> ポイント: PINはこのパソコン専用の番号です。
+
+### Windowsを最新の状態にする
+1. **スタート** → **設定** → **Windows Update** を開きます。
+2. **更新プログラムのチェック** を押します。
+3. 再起動を求められたら、再起動します。
+
+> 確認: 更新中は電源を切らないでください。
+
+### パソコンの名前を変更する
+**設定** → **システム** → **バージョン情報** を開き、**このPCの名前を変更** を押します。
+
+名前の付け方：`【部署名】-【番号】`
+
+### アプリをインストールする
+| アプリ | 用途 | 入手先 |
+| --- | --- | --- |
+| 【アプリ名】 | 【用途】 | 【入手先】 |
+| 【アプリ名】 | 【用途】 | 【入手先】 |
+
+### プリンターを追加する
+**設定** → **Bluetoothとデバイス** → **プリンターとスキャナー** を開き、**デバイスの追加** を押します。
+
+## 完了チェック
+- [ ] サインインできる
+- [ ] インターネットにつながる
+- [ ] Windows Updateが最新になっている
+- [ ] 必要なアプリが起動する
+- [ ] テスト印刷ができる
+
+## 困ったときの連絡先
+| 担当 | 連絡先 | 受付時間 |
+| --- | --- | --- |
+| 【担当者名】 | 【内線・メール】 | 【時間】 |
+</script>
+
+<script>
+const $=id=>document.getElementById(id),src=$('src'),out=$('out');
+
+// 手順書だけの設定。ほかの部品は common の中
+const APP={id:'tejun',name:'手順書',steps:true};
+
+@include common/text.js
+@include common/start.js
+// 「ダーク」ボタン（印刷は明るいまま）
+function themeButton(b){
+  const root=document.documentElement,set=d=>{if(d)root.dataset.theme='dark';else delete root.dataset.theme;b.setAttribute('aria-pressed',d);};
+  b.onclick=()=>{const d=root.dataset.theme!=='dark';set(d);try{localStorage.setItem('tejun-theme',d?'dark':'light')}catch(e){}};
+  osDark.addEventListener('change',()=>set(wantDark()));set(wantDark());
+}
+themeButton($('dark'));
+@include common/markdown.js
+// 冒頭のチェックリストの1行
+function headCheck(b,id,no,look){
+  const t=tocText(b.field,look);
+  return '<li><label><input type="checkbox" aria-label="'+t+'"'+(b.checked?' checked':'')+(look.edit?' data-head="'+b.line+'"':'')+'></label><a href="#'+id+'"><span>'+no+'</span><div>'+t+'</div></a></li>';
+}
+// 手順書全体。list は左の目次、refs は使っている画像の名前
+function render(source,look={}){
+  look={src:screenSrc,refs:new Set(),...look};
+  const doc=parseDoc(source),toc=[],heads=[],lead=[];let html='',group='',number=0,inStep=false,stepAt=0;
+  const heading=(f,no)=>{const id='s'+(toc.length+1);toc.push('<li'+(no?' class="sub"':'')+'><a href="#'+id+'">'+(no?'<span>'+no+'</span>':'')+'<div>'+tocText(f,look)+'</div></a></li>');return ' id="'+id+'">'+fieldHtml(f,look);};
+  const LAST='<section class="step last">',STEP='<section class="step">';
+  const endStep=last=>{if(!inStep)return;html+='</section>';if(last)html=html.slice(0,stepAt)+LAST+html.slice(stepAt+STEP.length);inStep=false;};
+  for(const b of doc.blocks){
+    if(b.type==='h2'){endStep(true);number=0;group=tocText(b.field,look);html+='<h2'+heading(b.field)+'</h2>';}
+    else if(b.type==='step'){endStep(false);inStep=true;stepAt=html.length;number++;html+=STEP+'<span class="num">'+number+'</span><h3'+heading(b.field,number)+'</h3>';heads.push({group,at:number,html:headCheck(b,'s'+toc.length,number,look)});}
+    else if(b.type==='para'&&!html)lead.push(blockHtml(b,look)); // 最初の見出しより前の文章は、タイトルの下に出す
+    else if(b.type!=='hr'||html)html+=blockHtml(b,look);
+  }
+  endStep(true);
+  // 手順のある見出しが2つ以上なら、番号が1に戻るところに見出しの名前を出す
+  const grouped=heads.filter(h=>h.at===1).length>1,headsHtml=heads.map(h=>(grouped&&h.at===1&&h.group?'<li class="grp">'+h.group+'</li>':'')+h.html).join('');
+  const metaHtml=doc.meta.map(([k,v])=>'<div><dt>'+fieldHtml(k,look)+'</dt><dd>'+fieldHtml(v,look)+'</dd></div>').join('');
+  return {
+    title:titleText(doc),titled:!!doc.title,toc:doc.toc,heads:doc.heads,list:doc.toc?toc.join(''):'',refs:look.refs,
+    html:'<header><h1>'+(doc.title?fieldHtml(doc.title,look):'手順書')+'</h1>'+lead.join('')+'</header>'+(metaHtml?'<dl class="meta">'+metaHtml+'</dl>':'')+'<main>'+(doc.heads&&heads.length?'<nav class="heads" aria-label="手順のチェックリスト"><b>チェックリスト</b><ul>'+headsHtml+'</ul></nav>':'')+(doc.toc&&toc.length?'<nav class="toc"><b>目次</b><ul>'+toc.join('')+'</ul></nav>':'')+html+'</main>'
+  };
+}
+
+// 完成版。見るだけの画面と同じ見た目で、編集の機能は入れない
+function finalPage(r){
+  const js=[...finalScripts(r),themeButton+'themeButton(document.getElementById("dark"));',
+    r.list?sideNav+'sideNav(document.getElementById("side"),document.querySelector(".view"),document.getElementById("out"));':''].join('\n');
+  return '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>'+$('docstyle').textContent+$('appstyle').textContent+'</style><script>'+$('themejs').textContent+'<\/script></head><body class="viewing'+(r.list?' hasside':'')+'"><div class="bar"><button id="dark" aria-pressed="false">ダーク</button></div><div class="work"><nav id="side" aria-label="目次">'+sideHtml(r.list)+'</nav><div class="view"><article class="doc" id="out">'+r.html+'</article></div></div><script>'+js+'<\/script></body></html>';
+}
+
+@include common/editor.js
+$('heads').onclick=()=>setOption('手順チェック',!cur.heads);
+</script>
+</body>
+</html>

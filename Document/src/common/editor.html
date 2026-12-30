@@ -1,0 +1,22 @@
+<dialog id="ask" class="pop" aria-labelledby="asktext"><p id="asktext"></p><div class="row" id="askbtns"></div></dialog>
+<dialog id="drafts" class="pop" aria-label="書きかけ"><p id="draftnote"></p><ul id="draftlist"></ul><div class="row"><button id="draftsx">閉じる</button></div></dialog>
+<dialog id="paint" aria-label="画像に描き込む">
+<div id="ptools">
+<div class="grp" id="ptool"><button data-t="sel">選ぶ</button><button data-t="box">枠</button><button data-t="arrow">矢印</button><button data-t="text">文字</button><button data-t="blur">ぼかし</button></div>
+<div class="grp" id="pcol"><button data-c="#f03c00"><span class="dot" style="background:#f03c00"></span>赤</button><button data-c="#1463d8"><span class="dot" style="background:#1463d8"></span>青</button><button data-c="#ffc400"><span class="dot" style="background:#ffc400"></span>黄</button></div>
+<div class="grp" id="psize"><button data-s="1">細い</button><button data-s="2">ふつう</button><button data-s="3">太い</button></div>
+<div class="grp"><button id="padd">真ん中に入れる</button><button id="pnext">次を選ぶ</button></div>
+<div class="grp"><button id="pundo">元に戻す</button><button id="pdel">選んだものを消す</button><button id="pclear">全部消す</button></div>
+<span id="pmsg" role="status"></span>
+<button id="pcancel">やめる</button><button id="pdone" class="main">完了</button>
+</div>
+<div id="pstage"><div id="pbox"><canvas id="pcv"></canvas><svg id="psv"></svg></div></div>
+</dialog>
+<div class="work">
+<textarea id="src" spellcheck="false" aria-label="テキスト"></textarea>
+<nav id="side" aria-label="目次"></nav>
+<div class="view"><article class="doc" id="out"></article></div>
+</div>
+<input type="file" id="fmd" accept=".md,.txt,text/plain" hidden>
+<input type="file" id="fdir" webkitdirectory hidden>
+<input type="file" id="fimg" accept="image/*" multiple hidden>
